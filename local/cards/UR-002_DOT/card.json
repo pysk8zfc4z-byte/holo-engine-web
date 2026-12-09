@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "title": "白雷天狐（変身の層をドットマトリクスにした比べる用。絵は UR-002_Hakurai_Girl のもの）",
+  "darkness": 0.85,
+  "over": 0.6,
+  "structure": "emboss",
+  "size": {
+    "widthMm": 55,
+    "heightMm": 91,
+    "px": [
+      880,
+      1456
+    ]
+  },
+  "layers": [
+    {
+      "name": "背景",
+      "image": "../UR-002_Hakurai_Girl/bg.png",
+      "depth": -2,
+      "holo": {
+        "mask": "../UR-002_Hakurai_Girl/bg_holo.png",
+        "pattern": "kinematic",
+        "strength": 0.9
+      }
+    },
+    {
+      "name": "光輪",
+      "image": "../UR-002_Hakurai_Girl/halo.png",
+      "depth": -1.4,
+      "holo": {
+        "mask": "alpha",
+        "pattern": "lens",
+        "center": [
+          0.5,
+          0.22802197802197802
+        ],
+        "radius": 0.17954545454545454,
+        "strength": 1
+      }
+    },
+    {
+      "name": "変身する部分",
+      "frames": [
+        "../UR-002_Hakurai_Girl/change_1.png",
+        "../UR-002_Hakurai_Girl/change_2.png",
+        "../UR-002_Hakurai_Girl/change_3.png"
+      ],
+      "switch": "horizontal",
+      "angles": [
+        -25,
+        25
+      ],
+      "blend": 0.08,
+      "depth": -0.8,
+      "holo": {
+        "mask": "alpha",
+        "pattern": "art",
+        "strength": 1,
+        "map": "dotmatrix"
+      }
+    },
+    {
+      "name": "主役",
+      "image": "../UR-002_Hakurai_Girl/main.png",
+      "depth": -0.5,
+      "holo": {
+        "mask": "alpha",
+        "pattern": "art",
+        "strength": 1
+      }
+    },
+    {
+      "name": "雷",
+      "image": "../UR-002_Hakurai_Girl/sparks.png",
+      "depth": -0.2,
+      "holo": {
+        "mask": "alpha",
+        "pattern": "colordots",
+        "flow": 60,
+        "strength": 0.8
+      }
+    },
+    {
+      "name": "外枠と題字",
+      "image": "../UR-002_Hakurai_Girl/title.png",
+      "depth": 0,
+      "foil": {
+        "mask": "../UR-002_Hakurai_Girl/foil.png"
+      }
+    }
+  ]
+}

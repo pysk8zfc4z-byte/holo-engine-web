@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "title": "白雷天狐・雷槌乱舞",
+  "darkness": 0.92,
+  "light": "desk",
+  "size": {
+    "widthMm": 48,
+    "heightMm": 48,
+    "px": [
+      960,
+      960
+    ]
+  },
+  "layers": [
+    {
+      "name": "集中線",
+      "image": "bg.png",
+      "depth": -1.8,
+      "renderMode": "diffractive",
+      "diffraction": {
+        "maps": {
+          "efficiency": "bg_holo.png"
+        },
+        "default": {
+          "color": "rainbow",
+          "pattern": "burst",
+          "center": [
+            0.5,
+            0.6
+          ],
+          "width": 0.3
+        }
+      }
+    },
+    {
+      "name": "奥の絵",
+      "image": "back.png",
+      "depth": -0.9,
+      "structure": "volume",
+      "volume": {
+        "color": "true",
+        "opaque": true
+      },
+      "holo": {
+        "mask": "alpha",
+        "pattern": "art",
+        "strength": 1
+      }
+    },
+    {
+      "name": "雷槌乱舞",
+      "frames": [
+        "front_1.png",
+        "front_2.png",
+        "front_3.png"
+      ],
+      "switch": "horizontal",
+      "angles": [
+        -18,
+        18
+      ],
+      "blend": 0.08,
+      "depth": -0.25,
+      "structure": "volume",
+      "volume": {
+        "color": "true",
+        "opaque": true
+      },
+      "holo": {
+        "mask": "alpha",
+        "pattern": "art",
+        "strength": 1
+      }
+    }
+  ]
+}

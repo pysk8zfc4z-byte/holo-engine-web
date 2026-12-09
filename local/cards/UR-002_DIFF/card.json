@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "title": "白雷天狐（回折光モード版・評価用。絵は UR-002_Hakurai_Girl のもの）",
+  "renderMode": "diffractive",
+  "size": {
+    "widthMm": 55,
+    "heightMm": 91,
+    "px": [
+      880,
+      1456
+    ]
+  },
+  "layers": [
+    {
+      "name": "背景（kinematic・ホロの所は bg_holo で決める）",
+      "image": "../UR-002_Hakurai_Girl/bg.png",
+      "depth": -2,
+      "diffraction": {
+        "maps": {
+          "efficiency": "../UR-002_Hakurai_Girl/bg_holo.png"
+        },
+        "default": {
+          "color": "rainbow",
+          "pattern": "kinematic",
+          "width": 0.08
+        }
+      }
+    },
+    {
+      "name": "光輪（lens）",
+      "image": "../UR-002_Hakurai_Girl/halo.png",
+      "depth": -1.4,
+      "diffraction": {
+        "default": {
+          "color": "rainbow",
+          "pattern": "lens",
+          "center": [
+            0.5,
+            0.22802197802197802
+          ],
+          "radius": 0.17954545454545454,
+          "width": 0.08
+        }
+      }
+    },
+    {
+      "name": "変身する部分（絵の色で、その絵が選ばれる傾きに光る）",
+      "frames": [
+        "../UR-002_Hakurai_Girl/change_1.png",
+        "../UR-002_Hakurai_Girl/change_2.png",
+        "../UR-002_Hakurai_Girl/change_3.png"
+      ],
+      "switch": "horizontal",
+      "angles": [
+        -25,
+        25
+      ],
+      "blend": 0.08,
+      "depth": -0.8,
+      "diffraction": {
+        "default": {
+          "color": "art"
+        }
+      }
+    },
+    {
+      "name": "主役（部位を自動で分け、部位ごとに違う角度・色。肌は広角）",
+      "image": "../UR-002_Hakurai_Girl/main.png",
+      "depth": -0.5,
+      "diffraction": {
+        "maps": {
+          "parts": "auto"
+        },
+        "autoParts": 6
+      }
+    },
+    {
+      "name": "雷（colordots）",
+      "image": "../UR-002_Hakurai_Girl/sparks.png",
+      "depth": -0.2,
+      "diffraction": {
+        "default": {
+          "color": "rainbow",
+          "pattern": "colordots",
+          "flow": 60,
+          "width": 0.1
+        }
+      }
+    },
+    {
+      "name": "外枠と題字（普通の層・箔）",
+      "image": "../UR-002_Hakurai_Girl/title.png",
+      "depth": 0,
+      "renderMode": "classic",
+      "foil": {
+        "mask": "../UR-002_Hakurai_Girl/foil.png"
+      }
+    }
+  ]
+}

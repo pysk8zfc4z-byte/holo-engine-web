@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "title": "白雷天狐",
+  "renderMode": "diffractive",
+  "structure": "emboss",
+  "size": {
+    "widthMm": 55,
+    "heightMm": 91,
+    "px": [
+      880,
+      1456
+    ]
+  },
+  "layers": [
+    {
+      "name": "背景",
+      "image": "bg.png",
+      "depth": -2,
+      "diffraction": {
+        "maps": {
+          "efficiency": "bg_holo.png"
+        },
+        "default": {
+          "color": "rainbow",
+          "pattern": "burst",
+          "center": [
+            0.5,
+            0.23351648351648352
+          ],
+          "width": 0.08,
+          "intensity": 0.85
+        }
+      }
+    },
+    {
+      "name": "光輪",
+      "image": "halo.png",
+      "depth": -1.4,
+      "diffraction": {
+        "default": {
+          "color": "rainbow",
+          "pattern": "lens",
+          "center": [
+            0.5,
+            0.22802197802197802
+          ],
+          "radius": 0.17954545454545454,
+          "width": 0.08
+        }
+      }
+    },
+    {
+      "name": "変身する部分",
+      "frames": [
+        "change_1.png",
+        "change_2.png",
+        "change_3.png"
+      ],
+      "switch": "horizontal",
+      "angles": [
+        -25,
+        25
+      ],
+      "blend": 0.08,
+      "depth": -0.8,
+      "diffraction": {
+        "default": {
+          "color": "art"
+        }
+      }
+    },
+    {
+      "name": "主役",
+      "image": "main.png",
+      "depth": -0.5,
+      "depthMap": "main_depth.png",
+      "depthRange": 0.45,
+      "diffraction": {
+        "maps": {
+          "parts": "main_parts.png"
+        },
+        "parts": [
+          {
+            "match": "#ff0000",
+            "color": "art",
+            "wide": true,
+            "width": 0.16
+          },
+          {
+            "match": "#00ff00",
+            "color": "art",
+            "wide": true,
+            "width": 0.2
+          },
+          {
+            "match": "#0000ff",
+            "color": "art",
+            "lightAt": [
+              -12,
+              0
+            ],
+            "width": 0.12
+          },
+          {
+            "match": "#ffff00",
+            "color": "art",
+            "lightAt": [
+              12,
+              0
+            ],
+            "width": 0.12
+          },
+          {
+            "match": "#ff00ff",
+            "color": 590,
+            "lightAt": [
+              0,
+              -6
+            ],
+            "width": 0.08,
+            "specular": 0.3
+          },
+          {
+            "match": "#00ffff",
+            "color": 470,
+            "lightAt": [
+              20,
+              0
+            ],
+            "width": 0.08
+          },
+          {
+            "match": "#ff8000",
+            "color": 620,
+            "lightAt": [
+              -20,
+              0
+            ],
+            "width": 0.1
+          },
+          {
+            "match": "#8000ff",
+            "color": 520,
+            "lightAt": [
+              0,
+              6
+            ],
+            "width": 0.08
+          }
+        ]
+      }
+    },
+    {
+      "name": "雷",
+      "image": "sparks.png",
+      "depth": -0.2,
+      "diffraction": {
+        "default": {
+          "color": "rainbow",
+          "pattern": "colordots",
+          "flow": 60,
+          "width": 0.1
+        }
+      }
+    },
+    {
+      "name": "外枠と題字",
+      "image": "title.png",
+      "depth": 0,
+      "foil": {
+        "mask": "foil.png"
+      },
+      "renderMode": "classic"
+    }
+  ]
+}

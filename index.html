@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>シールシミュレーター</title>
+    <meta name="theme-color" content="#16131f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="シール" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <script type="module" crossorigin src="./assets/index-BTcRrrpO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cui19kDE.css">
+  </head>
+  <body>
+    <div id="app">
+      <main id="stage">
+        <canvas id="view"></canvas>
+        <canvas id="glowView"></canvas>
+        <img id="srcOverlay" alt="" hidden />
+        <div id="stageTop">
+          <button id="onePicBtn" class="stagebtn" type="button">＋ 画像をえらぶ</button>
+          <button id="mkSensor" class="stagebtn" type="button">本体を傾けて見る</button>
+        </div>
+        <p id="hint"></p>
+        <button id="undoBtn" class="stagebtn" type="button" hidden aria-label="ひとつ前の設定にもどす">↶ もどす</button>
+        <div id="toast" role="status" aria-live="polite" hidden></div>
+        <button id="showPanel" type="button" hidden>調整画面</button>
+      </main>
+      <aside id="panel">
+        <input id="onePicFile" type="file" accept="image/*" hidden />
+        <p id="cardMsg" class="msg" hidden></p>
+        <nav id="tabs" role="tablist" aria-label="設定の切り替え">
+          <button type="button" role="tab" data-tab="kind" class="on">種類</button>
+          <button type="button" role="tab" data-tab="pattern">柄・色</button>
+          <button type="button" role="tab" data-tab="name">形・名前</button>
+          <button type="button" role="tab" data-tab="view">見る</button>
+          <button type="button" role="tab" data-tab="save">保存</button>
+        </nav>
+        <div id="pages">
+          <section class="page" role="tabpanel" data-page="kind">
+            <h2>見本の絵<span class="pick hintx">横にすべらせて選ぶ</span></h2>
+            <div id="mkSample" class="samples"></div>
+            <h2>シールの種類</h2>
+            <div id="mkKind" class="chips"></div>
+            <label class="switch" id="mkWhiteBox"><input id="mkWhite" type="checkbox" checked /><span>絵の下に白をひく<small>切ると、絵にも素材が透けます</small></span></label>
+            <label class="switch" id="mkInvertBox"><input id="onePicInvert" type="checkbox" /><span>明暗を反転する<small>絵の暗い所を光らせます</small></span></label>
+            <h2>エンボス（盛り上げ）</h2>
+            <div id="mkRelief" class="chips"></div>
+            <h2>部分の仕上げ</h2>
+            <div id="mkFinish" class="chips"></div>
+            <h2>かくし絵</h2>
+            <div id="mkHidden" class="chips"></div>
+          </section>
+
+          <section class="page" role="tabpanel" data-page="pattern" hidden>
+            <div id="mkPrismBox">
+              <h2>プリズムの柄</h2>
+              <div id="mkPrism" class="chips"></div>
+            </div>
+            <div id="mkBackBox">
+              <h2>背景の模様</h2>
+              <div id="mkBack" class="chips"></div>
+              <select id="onePicBack" hidden></select>
+            </div>
+            <div id="mkColorBox">
+              <h2><span id="mkColorLabel">地の色</span><span id="mkColorName" class="pick"></span></h2>
+              <div id="mkColor" class="swatches"></div>
+            </div>
+            <label class="switch" id="mkFrameBox"><input id="onePicFrame" type="checkbox" /><span>枠と星を付ける</span></label>
+            <p id="mkPatternNone" class="msg" hidden>この種類には、柄や色の設定はありません。</p>
+          </section>
+
+          <section class="page" role="tabpanel" data-page="name" hidden>
+            <h2>シールの形</h2>
+            <div id="mkShape" class="chips"></div>
+            <div class="fit">
+              <label for="mkZoom">絵の大きさ<output id="mkZoomOut">100%</output></label>
+              <input id="mkZoom" type="range" min="40" max="250" step="5" value="100" />
+              <label for="mkPosX">横の位置<output id="mkPosXOut">0</output></label>
+              <input id="mkPosX" type="range" min="-50" max="50" step="1" value="0" />
+              <label for="mkPosY">縦の位置<output id="mkPosYOut">0</output></label>
+              <input id="mkPosY" type="range" min="-50" max="50" step="1" value="0" />
+            </div>
+            <div class="buttons"><button id="mkFitReset" type="button">大きさと位置をもどす</button></div>
+            <h2>上に入れる名前</h2>
+            <input id="onePicTitle" type="text" maxlength="14" enterkeyhint="done" placeholder="（空なら入れない）" />
+            <p class="msg">14 文字まで。打つと、すぐシールに入ります。消すと名前も消えます。</p>
+            <h2>文字の色<span id="mkTitleColorName" class="pick"></span></h2>
+            <div id="mkTitleColor" class="swatches"></div>
+            <p class="msg">ホロ・黒ホロでは、正面でこの色に光ります（傾けると色が変わります）。金一色は金のままです。</p>
+          </section>
+
+          <section class="page" role="tabpanel" data-page="view" hidden>
+            <label class="switch"><input id="wobble" type="checkbox" /><span>ゆらゆら動かす<small>指でさわると止まります</small></span></label>
+            <div class="buttons">
+              <button id="mkCenter" type="button">正面にもどす</button>
+              <button id="mkSource" type="button" disabled>元の画像を見る</button>
+            </div>
+            <h2>明かり</h2>
+            <div id="mkLight" class="chips three"></div>
+            <h2>うしろの色</h2>
+            <div id="mkStageBg" class="chips"></div>
+            <div id="onePicSrcBox" class="srcbox" hidden>
+              <h2>元の画像</h2>
+              <img id="onePicThumb" alt="元の画像" title="押すとシールに重ねる" />
+              <label class="check" hidden><input id="onePicShowSrc" type="checkbox" /> 元の画像をシールに重ねて見る</label>
+            </div>
+          </section>
+
+          <section class="page" role="tabpanel" data-page="save" hidden>
+            <div class="savelist">
+              <button id="onePicSave" class="primary" type="button" disabled><span id="onePicSaveLabel">このアプリに保存</span><small>下の一覧に並び、あとで開き直せます</small></button>
+              <button id="mkPng" type="button">画像で保存<small>今の見え方を 1 枚の写真に</small></button>
+              <button id="mkHtml" type="button">傾けられるファイルで送る<small>開いた人も指で傾けて見られます（HTML）</small></button>
+            </div>
+            <h2>保存したシール</h2>
+            <div id="mkGallery" class="gallery"></div>
+            <p id="mkGalleryEmpty" class="msg">まだありません。「このアプリに保存」を押すと、ここに並びます（この端末の中だけに保存します）。</p>
+            <button id="onePicDelete" class="danger" type="button" hidden>開いているシールを消す</button>
+            <button id="onePicZip" class="sub" type="button" disabled>データを書き出す（ZIP）</button>
+          </section>
+
+        <details id="advanced">
+          <summary>くわしい調整（開発用）</summary>
+
+        <details open>
+          <summary>カード</summary>
+          <label class="row">
+            <select id="card"></select>
+          </label>
+          <button id="clean" type="button">鑑賞モード（調整画面を隠す）</button>
+        </details>
+
+        <details open>
+          <summary>傾き</summary>
+          <label class="row">横（Y 回転） <output id="tiltYOut"></output>
+            <input id="tiltY" type="range" min="-40" max="40" step="0.5" value="0" />
+          </label>
+          <label class="row">縦（X 回転） <output id="tiltXOut"></output>
+            <input id="tiltX" type="range" min="-40" max="40" step="0.5" value="0" />
+          </label>
+          <label class="check"><input id="flatSticker" type="checkbox" checked /> 平らなシールで見せる（画面に貼ったまま・角は四角）</label>
+          <label class="row">マウスの操作
+            <select id="control">
+              <option value="hover">マウスの位置で傾く</option>
+              <option value="drag">つかんで回す（離すと慣性で止まる）</option>
+            </select>
+          </label>
+          <label class="row">揺らし方
+            <select id="wobbleMode">
+              <option value="gentle">ゆらゆら（小さく）</option>
+              <option value="eight">8 の字（いろいろな角度）</option>
+              <option value="horizontal">横に往復（絵の動き・変身を見る）</option>
+              <option value="vertical">縦に往復（色の移り変わりを見る）</option>
+              <option value="light">光をゆっくり回す（シールは止めたまま。一覧に並べる向き）</option>
+            </select>
+          </label>
+          <button id="sensor" type="button">傾きセンサーを使う</button>
+          <p id="sensorMsg" class="msg"></p>
+        </details>
+
+        <details open>
+          <summary>光</summary>
+          <label class="row">光源
+            <select id="light"></select>
+          </label>
+          <div class="buttons"><button id="camBtn" type="button">本物の光で見る（前面カメラ）</button></div>
+          <label class="check"><input id="camMirror" type="checkbox" /> カメラの映像が鏡像（光を動かすと逆に動くとき）</label>
+          <p id="camMsg" class="msg"></p>
+          <label class="row">光の高さ <output id="elevOut"></output>
+            <input id="elev" type="range" min="0" max="80" value="45" />
+          </label>
+          <label class="row">光の向き <output id="azimOut"></output>
+            <input id="azim" type="range" min="-180" max="180" value="0" />
+          </label>
+          <label class="row">光の強さ <output id="powerOut"></output>
+            <input id="power" type="range" min="0" max="3" step="0.05" value="1" />
+          </label>
+          <label class="row">環境光 <output id="ambientOut"></output>
+            <input id="ambient" type="range" min="0" max="1" step="0.01" value="0.12" />
+          </label>
+          <label class="row">部屋の明るさ（映り込み） <output id="roomOut"></output>
+            <input id="room" type="range" min="0" max="1" step="0.01" value="0.35" />
+          </label>
+          <label class="row">明るさ（露出） <output id="expOut"></output>
+            <input id="exposure" type="range" min="0.4" max="3" step="0.05" value="1.4" />
+          </label>
+        </details>
+
+        <details open>
+          <summary>ホロ</summary>
+          <label class="row">黒地の暗さ（黒いフィルム） <output id="darkOut"></output>
+            <input id="dark" type="range" min="0" max="1" step="0.01" value="0" />
+          </label>
+          <label class="row">回折光の強さ <output id="gainOut"></output>
+            <input id="holoGain" type="range" min="0" max="3" step="0.05" value="1" />
+          </label>
+          <label class="row">光のにじみ <output id="glowOut"></output>
+            <input id="glow" type="range" min="0" max="1" step="0.05" value="0.35" />
+          </label>
+          <label class="row">回折方向 <output id="angOut"></output>
+            <input id="angleOffset" type="range" min="-90" max="90" step="1" value="0" />
+          </label>
+          <label class="row">波長の変化幅 <output id="perOut"></output>
+            <input id="periodScale" type="range" min="0.6" max="1.6" step="0.01" value="1" />
+          </label>
+          <label class="row">粒状感 <output id="grainOut"></output>
+            <input id="grain" type="range" min="0" max="40" step="1" value="0" />
+          </label>
+          <label class="row">絵の上のホロ <output id="overOut"></output>
+            <input id="over" type="range" min="0" max="1" step="0.05" value="0.5" />
+          </label>
+          <label class="row">溝の乱れ <output id="sigOut"></output>
+            <input id="sigma" type="range" min="0.01" max="0.2" step="0.005" value="0.08" />
+          </label>
+          <label class="row">重ね焼き <output id="crossOut"></output>
+            <input id="cross" type="range" min="0" max="1" step="0.05" value="0.4" />
+          </label>
+        </details>
+
+        <details>
+          <summary>回折の細かい性質とフィルムの小物</summary>
+          <label class="row">2次の光の強さ <output id="order2Out"></output>
+            <input id="order2" type="range" min="0" max="0.5" step="0.01" value="0.13" />
+          </label>
+          <label class="row">ブレーズ（±1次の差） <output id="blazeOut"></output>
+            <input id="blaze" type="range" min="-1" max="1" step="0.05" value="0" />
+          </label>
+          <label class="row">多重記録の暗さ（1/N） <output id="multiplexOut"></output>
+            <input id="multiplex" type="range" min="0" max="1" step="0.05" value="0" />
+          </label>
+          <label class="row">フィルムの細かい傷 <output id="scratchOut"></output>
+            <input id="scratch" type="range" min="0" max="1" step="0.05" value="0" />
+          </label>
+          <label class="row">薄膜の虹（透明ホロ） <output id="iridOut"></output>
+            <input id="irid" type="range" min="0" max="1" step="0.05" value="0" />
+          </label>
+          <label class="row">薄膜の厚さ <output id="filmOut"></output>
+            <input id="filmNm" type="range" min="150" max="900" step="10" value="420" />
+          </label>
+          <label class="row">アナログの粗（黒点・位置ズレ） <output id="defectOut"></output>
+            <input id="defect" type="range" min="0" max="1" step="0.05" value="0" />
+          </label>
+        </details>
+
+        <details open>
+          <summary>立体と変身</summary>
+          <label class="row">視差の強さ <output id="parOut"></output>
+            <input id="parallax" type="range" min="0" max="2.5" step="0.05" value="1" />
+          </label>
+          <label class="check"><input id="noBlend" type="checkbox" /> 絵を混ぜない（補間なし）</label>
+          <div id="layers"></div>
+        </details>
+
+        <details open>
+          <summary>表示</summary>
+          <label class="row">マップの単独表示
+            <select id="viewMode">
+              <option value="0">通常</option>
+              <option value="1">印刷の色</option>
+              <option value="2">ホロの強さ</option>
+              <option value="3">格子の向き（色相）</option>
+              <option value="4">格子の間隔（正面で光る色）</option>
+              <option value="5">箔</option>
+              <option value="6">回折光だけ</option>
+              <option value="7">奥行き（青 = 奥、赤 = 手前）</option>
+              <option value="8">絵の番号（赤 → 紫）</option>
+              <option value="9">角度応答幅（白 = 広い角度で光る）</option>
+              <option value="10">部位（色分け）</option>
+              <option value="11">発光強度（回折光の明るさ）</option>
+              <option value="12">鏡面反射だけ</option>
+            </select>
+          </label>
+          <div class="buttons">
+            <button id="flipBtn" type="button">裏返す</button>
+            <button id="zoomReset" type="button">拡大を戻す</button>
+          </div>
+          <label class="row">画質 <output id="qualityOut"></output>
+            <select id="quality">
+              <option value="auto" selected>自動（遅ければ下げる）</option>
+              <option value="0.6">低</option>
+              <option value="1">中</option>
+              <option value="1.6">高</option>
+            </select>
+          </label>
+          <label class="check"><input id="p3" type="checkbox" /> 広い色で出す（Display P3。対応する画面だけ）</label>
+          <label class="check"><input id="hdr" type="checkbox" /> 白より明るく光らせる（HDR・WebGPU。試験）</label>
+          <p id="hdrMsg" class="msg"></p>
+          <p id="readout" class="msg"></p>
+        </details>
+
+        <details id="inspectDetails">
+          <summary>光源・視点・回折の色（調べる）</summary>
+          <label class="check"><input id="inspect" type="checkbox" /> カーソルの下の画素を調べる（マウスで傾かなくなる）</label>
+          <canvas id="wplane" width="220" height="220"></canvas>
+          <p class="msg">w の平面（カードの座標、上が +）。青 = 目の向き V、黄 = 光源の向き L（V の先から）、白い点 = w = V.xy + L.xy。
+            虹の帯 = 調べた画素の格子が光る w（帯の色がそのとき出る色、帯の太さ = 角度応答幅）。点線の小円 = 鏡の向き（鏡面反射）</p>
+          <pre id="inspectOut" class="msg"></pre>
+          <button id="chartBtn" type="button">テストチャートを確かめる</button>
+        </details>
+
+        <details>
+          <summary>書き出し（JSON）</summary>
+          <p class="msg">今の調整を JSON にします。「card.json 用」は card.json にそのまま写せる値です。</p>
+          <div class="buttons">
+            <button id="exportBtn" type="button">書き出す</button>
+            <button id="copyBtn" type="button">写す</button>
+            <button id="saveBtn" type="button">保存</button>
+          </div>
+          <textarea id="exportText" rows="12" readonly></textarea>
+          <p id="exportMsg" class="msg"></p>
+          <button id="resetBtn" type="button">調整を初めに戻す</button>
+        </details>
+        </details>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>

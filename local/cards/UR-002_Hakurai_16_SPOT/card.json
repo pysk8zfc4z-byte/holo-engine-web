@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "title": "白雷天狐・雷槌乱舞 16コマ（LEDスポット・光の高さ 50°で見る。画像は UR-002_Hakurai_16）",
+  "darkness": 0.92,
+  "light": "spot",
+  "size": {
+    "widthMm": 48,
+    "heightMm": 48,
+    "px": [
+      960,
+      960
+    ]
+  },
+  "layers": [
+    {
+      "name": "集中線",
+      "image": "../UR-002_Hakurai_16/bg.png",
+      "depth": -1.8,
+      "renderMode": "diffractive",
+      "diffraction": {
+        "maps": {
+          "efficiency": "../UR-002_Hakurai_16/bg_holo.png"
+        },
+        "default": {
+          "color": "rainbow",
+          "pattern": "burst",
+          "center": [
+            0.5,
+            0.6
+          ],
+          "width": 0.3
+        }
+      }
+    },
+    {
+      "name": "奥の絵",
+      "image": "../UR-002_Hakurai_16/back.png",
+      "depth": -0.9,
+      "structure": "volume",
+      "volume": {
+        "color": "true",
+        "opaque": true
+      },
+      "holo": {
+        "mask": "alpha",
+        "pattern": "art",
+        "strength": 1
+      }
+    },
+    {
+      "name": "雷槌乱舞",
+      "frames": [
+        "../UR-002_Hakurai_16/front_1.png",
+        "../UR-002_Hakurai_16/front_2.png",
+        "../UR-002_Hakurai_16/front_3.png",
+        "../UR-002_Hakurai_16/front_4.png",
+        "../UR-002_Hakurai_16/front_5.png",
+        "../UR-002_Hakurai_16/front_6.png",
+        "../UR-002_Hakurai_16/front_7.png",
+        "../UR-002_Hakurai_16/front_8.png",
+        "../UR-002_Hakurai_16/front_9.png",
+        "../UR-002_Hakurai_16/front_10.png",
+        "../UR-002_Hakurai_16/front_11.png",
+        "../UR-002_Hakurai_16/front_12.png",
+        "../UR-002_Hakurai_16/front_13.png",
+        "../UR-002_Hakurai_16/front_14.png",
+        "../UR-002_Hakurai_16/front_15.png",
+        "../UR-002_Hakurai_16/front_16.png"
+      ],
+      "switch": "horizontal",
+      "angles": [
+        -18,
+        18
+      ],
+      "blend": 0.2,
+      "depth": -0.25,
+      "structure": "volume",
+      "volume": {
+        "color": "true",
+        "opaque": true
+      },
+      "holo": {
+        "mask": "alpha",
+        "pattern": "art",
+        "strength": 1
+      }
+    }
+  ],
+  "lightElev": 50
+}
