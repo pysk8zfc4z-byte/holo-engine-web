@@ -36,6 +36,7 @@ uniform float uLightExtent;
 uniform vec2 uCell;
 uniform sampler2D uSpecBlur;
 uniform float uRoom;
+const float HOLO_ROOM_MAX = 0.05;
 uniform sampler2D uEnv;
 uniform float uEnvOn;
 uniform sampler2D uRelief;
@@ -817,7 +818,7 @@ void main() {
           }
           envD = envDifL[i] * 0.3386 * holo * 0.9 * (0.3 + 0.6 * uRoom) * uHoloGain * mplex;
         }
-        vec3 roomSilver = uDiffEnv[i] > 1.5 ? (0.3 + 0.6 * uRoom) * 0.9 * envFoil : vec3(uRoom * 0.85);
+        vec3 roomSilver = uDiffEnv[i] > 1.5 ? (0.3 + 0.6 * uRoom) * 0.9 * envFoil : vec3(min(uRoom, HOLO_ROOM_MAX) * 0.85);
         float zeroD = uDiffSilver[i] > 0.5 ? pow(besselJ0(phaseFromEff(holo)), 2.0) : 1.0;
         if (stype == 0) sp = uLightRGB * foil * 1.2 * lobe(w, 0.06, dW1, dW2) * (uDiffSilver[i] > 1.5 ? 1.0 : zeroD);
         vec3 filmD = (stype == 1 || stype == 3) ? vec3(0.0) : uLightRGB * 0.04 * lobe(w, 0.12, dW1, dW2) + vec3(0.01 * uRoom);
