@@ -36,6 +36,7 @@ uniform float uLightExtent;
 uniform vec2 uCell;
 uniform sampler2D uSpecBlur;
 uniform float uRoom;
+const float HOLO_ENV_PER_ROOM = 1.0167;
 const float HOLO_ROOM_MAX = 0.05;
 uniform sampler2D uEnv;
 uniform float uEnvOn;
@@ -828,7 +829,8 @@ void main() {
             float eSig = proc ? procSig : mix(0.02, 0.4, mb.r);
             envDifL[i] = envDiffract(V, TBN, eAng, eD, eSig, uDiffWin[i]);
           }
-          envD = envDifL[i] * 0.3386 * holo * 0.9 * (0.3 + 0.6 * uRoom) * uHoloGain * mplex * uEnvDiffGain;
+          float envK = uDiffEnv[i] > 1.5 ? 0.3 + 0.6 * uRoom : uRoom * HOLO_ENV_PER_ROOM;
+          envD = envDifL[i] * 0.3386 * holo * 0.9 * envK * uHoloGain * mplex * uEnvDiffGain;
         }
         vec3 roomSilver = uDiffEnv[i] > 1.5 ? (0.3 + 0.6 * uRoom) * 0.9 * envFoil : vec3(min(uRoom, HOLO_ROOM_MAX) * 0.85);
         float zeroD = uDiffSilver[i] > 0.5 ? pow(besselJ0(phaseFromEff(holo)), 2.0) : 1.0;
