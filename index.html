@@ -12,8 +12,8 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-Bq-aoSej.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cui19kDE.css">
+    <script type="module" crossorigin src="./assets/index-OWS4qztz.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-r73Tupoj.css">
   </head>
   <body>
     <div id="app">
@@ -27,11 +27,12 @@
         </div>
         <p id="hint"></p>
         <button id="undoBtn" class="stagebtn" type="button" hidden aria-label="ひとつ前の設定にもどす">↶ もどす</button>
+        <button id="lightsBtn" class="stagebtn" type="button" hidden>🌙 電気を消す</button>
         <div id="toast" role="status" aria-live="polite" hidden></div>
         <button id="showPanel" type="button" hidden>調整画面</button>
       </main>
       <aside id="panel">
-        <input id="onePicFile" type="file" accept="image/*" hidden />
+        <input id="onePicFile" type="file" accept="image/*,.zip,application/zip" multiple hidden />
         <p id="cardMsg" class="msg" hidden></p>
         <nav id="tabs" role="tablist" aria-label="設定の切り替え">
           <button type="button" role="tab" data-tab="kind" class="on">種類</button>
@@ -46,7 +47,7 @@
             <div id="mkSample" class="samples"></div>
             <h2>シールの種類</h2>
             <div id="mkKind" class="chips"></div>
-            <label class="switch" id="mkWhiteBox"><input id="mkWhite" type="checkbox" checked /><span>絵の下に白をひく<small>切ると、絵にも素材が透けます</small></span></label>
+            <label class="switch" id="mkWhiteBox"><input id="mkWhite" type="checkbox" checked /><span>絵の下に白をひく<small id="mkWhiteNote">切ると、絵にも素材が透けます</small></span></label>
             <label class="switch" id="mkInvertBox"><input id="onePicInvert" type="checkbox" /><span>明暗を反転する<small>絵の暗い所を光らせます</small></span></label>
             <h2>エンボス（盛り上げ）</h2>
             <div id="mkRelief" class="chips"></div>
@@ -54,6 +55,14 @@
             <div id="mkFinish" class="chips"></div>
             <h2>かくし絵</h2>
             <div id="mkHidden" class="chips"></div>
+            <h2>蓄光（暗くすると光る）</h2>
+            <div id="mkGlow" class="chips"></div>
+            <div id="mkGlowColorBox">
+              <h2>蓄光の色<span id="mkGlowColorName" class="pick"></span></h2>
+              <div id="mkGlowColor" class="swatches"></div>
+            </div>
+            <h2>動く星の帯</h2>
+            <div id="mkRibbon" class="chips"></div>
           </section>
 
           <section class="page" role="tabpanel" data-page="pattern" hidden>
