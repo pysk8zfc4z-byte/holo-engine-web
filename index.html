@@ -12,7 +12,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-S35g7AnV.js"></script>
+    <script type="module" crossorigin src="./assets/index-CljfRWU8.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CdMYnPa5.css">
   </head>
   <body>
@@ -101,6 +101,10 @@
               <div id="mkBack" class="chips"></div>
               <select id="onePicBack" hidden></select>
             </div>
+            <div id="mkEtchBox" hidden>
+              <h2>背景の彫り</h2>
+              <div id="mkEtch" class="chips"></div>
+            </div>
             <div id="mkColorBox">
               <h2><span id="mkColorLabel">地の色</span><span id="mkColorName" class="pick"></span></h2>
               <div id="mkColor" class="swatches"></div>
@@ -162,7 +166,18 @@
             <button id="binderOpen2" class="binderbtn" type="button" disabled>📖 バインダーでめくって見る<small>保存したシールが 9 枚ずつのページに並びます</small></button>
             <div id="mkGallery" class="gallery"></div>
             <p id="mkGalleryEmpty" class="msg">まだありません。「このアプリに保存」を押すと、ここに並びます（この端末の中だけに保存します）。</p>
+            <div class="savelist">
+              <button id="onePicCopy" type="button" hidden>複製して編集<small>別のシールとして保存し、ここからの変更はそちらに入ります（元のシールはそのまま）</small></button>
+              <button id="onePicRegen" type="button" hidden>最新の方式で作り直す<small>前の作り方で作ったシールです。今の作り方で作り直し、保存すると別のシールとして残ります</small></button>
+              <button id="onePicBack" type="button" hidden>保存した見え方に戻す<small>作り直す前の、保存したシールを開き直します</small></button>
+            </div>
             <button id="onePicDelete" class="danger" type="button" hidden>開いているシールを消す</button>
+            <h2>まとめて</h2>
+            <div class="savelist">
+              <button id="backupBtn" type="button">全部をバックアップ<small>保存したシールを 1 つの ZIP に。別の端末・ブラウザに移す時や、しまっておく時に</small></button>
+              <button id="restoreBtn" type="button">バックアップから戻す<small>今あるシールは消さずに足します</small></button>
+            </div>
+            <input id="restoreFile" type="file" accept=".zip,application/zip" hidden>
             <button id="onePicZip" class="sub" type="button" disabled>データを書き出す（ZIP）</button>
           </section>
 
