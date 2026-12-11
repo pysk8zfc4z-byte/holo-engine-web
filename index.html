@@ -12,8 +12,8 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-03LI7fQ_.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-70LDEc-H.css">
+    <script type="module" crossorigin src="./assets/index-DISyXHE1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BWLBLhQL.css">
   </head>
   <body>
     <div id="app">
@@ -60,19 +60,42 @@
           <button id="onePicRegen" type="button" hidden>最新の方式で作り直す<small>保存すると別のシールになる（元はそのまま）</small></button>
         </div>
         <h2>書き出す</h2>
-        <div class="savelist">
-          <button id="mkPng" type="button">画像を書き出す<small>今の見え方を 1 枚の写真に</small></button>
-          <button id="mkVideo" type="button">動画で保存<small>傾けて光る数秒の動画に</small></button>
-          <button id="mkSheet" type="button">角度違いを 1 枚に<small>傾けた 6 つの見え方を並べた画像</small></button>
-          <button id="mkHtml" type="button">傾けられる HTML を書き出す<small>受け取った人も指で傾けて見られます</small></button>
-          <button id="onePicZip" type="button" disabled>制作データを書き出す<small>card.json と画像の ZIP</small></button>
+        <div class="savetwo">
+          <button id="mkPng" type="button">画像<small>今の見え方を 1 枚</small></button>
+          <button id="mkVideo" type="button">動画<small>傾けて光る数秒</small></button>
         </div>
+        <details id="saveMore" class="fold"><summary>ほかの形で書き出す</summary>
+          <div class="savelist">
+            <button id="mkHtml" type="button">傾けられる HTML<small>受け取った人も指で傾けて見られます</small></button>
+            <button id="mkSheet" type="button">角度違いを 1 枚に<small>傾けた 6 つの見え方を並べた画像</small></button>
+            <button id="onePicZip" type="button" disabled>制作データ<small>card.json と画像の ZIP</small></button>
+          </div>
+        </details>
       </div>
       <div id="showMenu" class="menu right" role="dialog" aria-label="飾る" hidden>
         <div class="mhead"><span>飾る</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
         <div class="savelist">
           <button id="mkAr" type="button">AR で床や壁に貼る<small>カメラに映った所に、シールを貼って見ます</small></button>
           <button id="mkClean" type="button">大きく見る（鑑賞モード）<small>設定を隠して、シールだけを見ます</small></button>
+        </div>
+      </div>
+      <div id="lightMenu" class="menu" role="dialog" aria-label="明かり" hidden>
+        <div class="mhead"><span>明かり<span class="hintx">シールをなぞって傾けられます</span></span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <div class="lsec">
+          <div id="mkLight" class="chips three"></div>
+          <p id="mkFrameNote" class="framenote" hidden></p>
+          <label class="switch"><input id="mkGlare" type="checkbox" checked /><span>光源の映り込み<small>切ると、明かりの照り返しが消えます</small></span></label>
+        </div>
+        <div class="lsec">
+          <h2>うしろの色</h2>
+          <div id="mkStageBg" class="chips"></div>
+        </div>
+        <div class="lsec">
+          <label class="switch"><input id="wobble" type="checkbox" /><span>ゆらゆら動かす<small>指でさわると止まります</small></span></label>
+          <div class="buttons">
+            <button id="mkCenter" type="button">正面にもどす</button>
+            <button id="mkSensor" type="button">本体を傾けて見る</button>
+          </div>
         </div>
       </div>
       <div id="omakase" class="menu" role="dialog" aria-label="おまかせ 6 枚" hidden>
@@ -148,13 +171,16 @@
           <button id="saveOpen" class="barbtn main" type="button" aria-haspopup="dialog" aria-controls="saveMenu"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7.500 10 12 14.500 16.500 10" /><path d="M4.500 16.500V20h15v-3.500" /></svg></span><span class="lb">保存</span></button>
         </div>
         <nav id="tabs" role="tablist" aria-label="設定の切り替え">
-          <button type="button" role="tab" data-tab="kind" class="on">素材</button>
-          <button type="button" role="tab" data-tab="pattern">柄・色</button>
-          <button type="button" role="tab" data-tab="effect">効果</button>
+          <button type="button" role="tab" data-tab="kind" class="on">素材・柄</button>
+          <button type="button" role="tab" data-tab="effect">加工</button>
           <button type="button" role="tab" data-tab="name">文字・形</button>
-          <button type="button" role="tab" data-tab="view">明かり</button>
         </nav>
-        <div id="subtabs" role="tablist" aria-label="項目の切り替え"></div>
+        <!-- シールのすぐ下の列: 項目の切り替え（スマホだけ）と、いつも見える明かりのボタン（パソコンは舞台の右下） -->
+        <div id="subrow">
+          <button id="subBack" type="button" aria-label="素材の一覧にもどる" hidden>‹ 素材</button>
+          <div id="subtabs" role="tablist" aria-label="項目の切り替え"></div>
+          <button id="lightOpen" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="lightMenu"><span aria-hidden="true">☀</span><span id="lightNow">部屋</span><span class="tri" aria-hidden="true">▾</span></button>
+        </div>
         <div id="pages">
           <section class="page" role="tabpanel" data-page="kind">
             <div class="sec seckind" data-sec="素材">
@@ -162,10 +188,35 @@
               <h2>シールの素材</h2>
               <div id="mkKind" class="chips pics"></div>
             </div>
-            <!-- スマホ: 素材でプリズムを押すと、同じ欄がこの柄の並びに替わる（src/main.ts の prismOpen）。パソコン: 素材のすぐ下に出す -->
-            <div id="prismHere" class="sec" data-sec="プリズムの柄" hidden>
+            <!-- 素材の中身（柄・光り方・彫り・色）。スマホ: 素材を押すと、同じ欄がこの並びに替わる（src/main.ts の drillKind）。パソコン: 素材のすぐ下に並ぶ -->
+            <div id="mkPrismBox" class="sec drill" data-sec="柄">
               <h2>プリズムの柄</h2>
-              <div id="mkPrismHere" class="chips pics"></div>
+              <div id="mkPrism" class="chips pics"></div>
+            </div>
+            <div id="mkLookBox" class="sec drill" data-sec="光り方" hidden>
+              <h2>光り方</h2>
+              <div id="mkLook" class="chips pics"></div>
+            </div>
+            <div id="mkSplitBox" class="sec drill" data-sec="分け方" hidden>
+              <h2>色の分け方</h2>
+              <div id="mkSplit" class="chips pics live"></div>
+            </div>
+            <div id="mkBackBox" class="sec drill" data-sec="背景">
+              <h2>背景の模様</h2>
+              <div id="mkBack" class="chips pics"></div>
+              <select id="onePicBack" hidden></select>
+            </div>
+            <div id="mkEtchBox" class="sec drill" data-sec="彫り" hidden>
+              <h2>背景の彫り</h2>
+              <div id="mkEtch" class="chips pics"></div>
+            </div>
+            <div id="mkColorBox" class="sec drill" data-sec="色">
+              <h2><span id="mkColorLabel">地の色</span><span id="mkColorName" class="pick"></span></h2>
+              <div id="mkColor" class="swatches"></div>
+            </div>
+            <div id="mkShineBox" class="sec drill" data-sec="強さ" hidden>
+              <h2>光の強さ</h2>
+              <div id="mkShine" class="chips"></div>
             </div>
             <div class="sec secfav" data-sec="お気に入り">
               <div class="favhead"><h2>お気に入りの設定</h2><button id="favManage" type="button" aria-pressed="false" hidden>整理</button><button id="favAdd" type="button" aria-haspopup="dialog" aria-controls="favMenu">＋ 残す</button></div>
@@ -178,48 +229,15 @@
               <div id="mkStyle" class="chips"></div>
               <label class="switch" id="mkTintBox"><input id="onePicTint" type="checkbox" checked /><span>写真の色を薄く残す<small>ホロの上に写真を淡く刷ります</small></span></label>
             </div>
-          </section>
-
-          <section class="page" role="tabpanel" data-page="pattern" hidden>
-            <div id="mkPrismBox" class="sec" data-sec="柄">
-              <h2>プリズムの柄</h2>
-              <div id="mkPrism" class="chips pics"></div>
-            </div>
-            <div id="mkLookBox" class="sec" data-sec="光り方" hidden>
-              <h2>光り方</h2>
-              <div id="mkLook" class="chips pics"></div>
-            </div>
-            <div id="mkSplitBox" class="sec" data-sec="色の分け方" hidden>
-              <h2>色の分け方</h2>
-              <div id="mkSplit" class="chips pics live"></div>
-            </div>
-            <div id="mkBackBox" class="sec" data-sec="背景の模様">
-              <h2>背景の模様</h2>
-              <div id="mkBack" class="chips pics"></div>
-              <select id="onePicBack" hidden></select>
-            </div>
-            <div id="mkEtchBox" class="sec" data-sec="背景の彫り" hidden>
-              <h2>背景の彫り</h2>
-              <div id="mkEtch" class="chips pics"></div>
-            </div>
-            <div id="mkColorBox" class="sec" data-sec="色">
-              <h2><span id="mkColorLabel">地の色</span><span id="mkColorName" class="pick"></span></h2>
-              <div id="mkColor" class="swatches"></div>
-            </div>
-            <div id="mkShineBox" class="sec" data-sec="光の強さ" hidden>
-              <h2>光の強さ</h2>
-              <div id="mkShine" class="chips"></div>
-            </div>
-            <div class="sec" data-sec="仕上げ">
+            <div class="sec" data-sec="くわしく">
               <label class="switch" id="mkWhiteBox"><input id="mkWhite" type="checkbox" checked /><span>絵の下に白をひく<small id="mkWhiteNote">切ると、絵にも素材が透けます</small></span></label>
               <label class="switch" id="mkInvertBox"><input id="onePicInvert" type="checkbox" /><span>明暗を反転する<small>絵の暗い所を光らせます</small></span></label>
               <label class="switch" id="mkSoftBox"><input id="onePicSoft" type="checkbox" /><span>全体をぼかす<small>絵の線や模様を少しやわらかく</small></span></label>
             </div>
-            <p id="mkPatternNone" class="msg" hidden>この素材には、柄や色の設定はありません。</p>
           </section>
 
           <section class="page fx" role="tabpanel" data-page="effect" hidden>
-            <p class="pagenote">素材の上に足す効果です。行を押すと開きます</p>
+            <p class="pagenote">素材の上に足す加工です。行を押すと開きます</p>
             <div class="sec" data-sec="盛り上げ"><details id="fxRelief"><summary>盛り上げ<span class="val" id="sumRelief"></span></summary>
               <div id="mkRelief" class="chips"></div>
               <div id="mkReliefPowerBox" class="powbox"><span>強さ</span><div id="mkReliefPower" class="powers" role="group" aria-label="強さ"></div></div>
@@ -281,26 +299,6 @@
                 <h2>元の画像</h2>
                 <img id="onePicThumb" alt="元の画像" title="押すとシールに重ねる" />
                 <label class="check" hidden><input id="onePicShowSrc" type="checkbox" /> 元の画像をシールに重ねて見る</label>
-              </div>
-            </div>
-          </section>
-
-          <section class="page" role="tabpanel" data-page="view" hidden>
-            <div class="sec" data-sec="明かり">
-              <h2>明かり</h2>
-              <div id="mkLight" class="chips three"></div>
-              <p id="mkFrameNote" class="framenote" hidden></p>
-              <label class="switch"><input id="mkGlare" type="checkbox" checked /><span>光源の映り込み<small>切ると、明かりの照り返しが消えます</small></span></label>
-            </div>
-            <div class="sec" data-sec="うしろの色">
-              <h2>うしろの色</h2>
-              <div id="mkStageBg" class="chips"></div>
-            </div>
-            <div class="sec" data-sec="動き">
-              <label class="switch"><input id="wobble" type="checkbox" /><span>ゆらゆら動かす<small>指でさわると止まります</small></span></label>
-              <div class="buttons">
-                <button id="mkCenter" type="button">正面にもどす</button>
-                <button id="mkSensor" type="button">本体を傾けて見る</button>
               </div>
             </div>
           </section>
