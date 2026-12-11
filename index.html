@@ -12,7 +12,57 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-BgQC8rwy.js"></script>
+    <script>
+      // 立ち上がりの見張り。公開すると本体（index-*.js）の名前が変わるので、古いページの控えのまま開くと本体が見つからず、枠だけの空の画面になる。
+      // 本体が読めない時は、新しいページがあれば自分で読み込み直し、無ければ一言とボタンを出す。本体の手前で動くので、ここは何にも頼らない
+      (function () {
+        var KEY = 'kira-boot', done = false, busy = false;
+        var tries = 0;
+        try { tries = +sessionStorage.getItem(KEY) || 0; } catch (e) { /* 使えない端末では数えない */ }
+        var mark = function (n) { try { n ? sessionStorage.setItem(KEY, String(n)) : sessionStorage.removeItem(KEY); } catch (e) { /* 同上 */ } };
+        // ホーム画面から開くページの控えも新しくしてから、別の URL で開き直す
+        var reload = function () {
+          var gone = false;
+          var go = function () { if (gone) return; gone = true; var u = new URL(location.href); u.searchParams.set('v', String(Date.now())); location.replace(u); };
+          setTimeout(go, 4000);
+          fetch('./', {cache: 'reload'}).then(go, go);
+        };
+        var show = function (why) {
+          if (done || document.getElementById('bootMsg')) return;
+          var box = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button');
+          box.id = 'bootMsg';
+          box.setAttribute('role', 'alert');
+          box.style.cssText = 'position:fixed;left:24px;right:24px;top:30%;z-index:99999;padding:20px;border-radius:16px;background:#241f36;color:#fff;font:16px/1.6 sans-serif;text-align:center';
+          p.style.cssText = 'margin:0 0 14px';
+          p.textContent = 'うまく開けませんでした';
+          b.type = 'button';
+          b.textContent = 'もう一度読み込む';
+          b.style.cssText = 'padding:12px 20px;border:0;border-radius:12px;background:#6b4fe0;color:#fff;font:bold 16px sans-serif';
+          b.onclick = function () { mark(0); reload(); };
+          box.append(p, b);
+          if (why) { var s = document.createElement('p'); s.style.cssText = 'margin:14px 0 0;font-size:12px;opacity:.6;word-break:break-all'; s.textContent = why; box.append(s); }
+          (document.body || document.documentElement).append(box);
+        };
+        var missing = function (url) {
+          if (done || busy) return;
+          busy = true;
+          var name = url.split('/').pop().split('?')[0], t = new URL('./', location.href);
+          t.search = '?t=' + Date.now();
+          fetch(t, {cache: 'no-store'}).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+            if (html && html.indexOf(name) < 0 && tries < 3) { mark(tries + 1); reload(); } else show('');
+          }).catch(function () { show('通信できるか確かめてください'); });
+        };
+        addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && t.tagName === 'SCRIPT' && t.src) missing(t.src);
+          else if (t && t.tagName === 'LINK' && t.rel === 'stylesheet') missing(t.href);
+          else if (e.message) setTimeout(function () { show(e.message); }, 1500);
+        }, true);
+        addEventListener('load', function () { setTimeout(function () { show(''); }, 15000); });
+        window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-BqIVv7g_.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BWLBLhQL.css">
   </head>
   <body>
