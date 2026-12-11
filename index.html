@@ -12,8 +12,8 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-D1BVZY1W.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BlMp_b-D.css">
+    <script type="module" crossorigin src="./assets/index-7Kzk8p0O.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-70LDEc-H.css">
   </head>
   <body>
     <div id="app">
@@ -161,6 +161,11 @@
               <button id="omakaseBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase"><span>🎲</span> <span>おまかせ</span> <span>6 枚</span><small>この絵で、光り方の違う 6 枚から選ぶ</small></button>
               <h2>シールの素材</h2>
               <div id="mkKind" class="chips pics"></div>
+            </div>
+            <!-- スマホ: 素材でプリズムを押すと、同じ欄がこの柄の並びに替わる（src/main.ts の prismOpen）。パソコン: 素材のすぐ下に出す -->
+            <div id="prismHere" class="sec" data-sec="プリズムの柄" hidden>
+              <h2>プリズムの柄</h2>
+              <div id="mkPrismHere" class="chips pics"></div>
             </div>
             <div class="sec secfav" data-sec="お気に入り">
               <div class="favhead"><h2>お気に入りの設定</h2><button id="favManage" type="button" aria-pressed="false" hidden>整理</button><button id="favAdd" type="button" aria-haspopup="dialog" aria-controls="favMenu">＋ 残す</button></div>
