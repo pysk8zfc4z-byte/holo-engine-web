@@ -12,29 +12,32 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-4XnSkOK2.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-ByH3KhSL.css">
+    <script type="module" crossorigin src="./assets/index-CC-IIWVs.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CtSjGJ3o.css">
   </head>
   <body>
     <div id="app">
       <main id="stage">
+        <canvas id="arCam" hidden></canvas>
         <canvas id="view"></canvas>
         <canvas id="glowView"></canvas>
         <img id="srcOverlay" alt="" hidden />
-        <div id="stageTop">
-          <button id="onePicBtn" class="stagebtn" type="button" aria-haspopup="dialog" aria-controls="pickMenu">＋ 画像<span class="lg">をえらぶ</span></button>
-          <span class="stageright">
-            <button id="binderOpen" class="stagebtn" type="button" aria-label="バインダーを開く">📖<span class="lg"> バインダー</span></button>
-            <button id="saveOpen" class="stagebtn" type="button" aria-haspopup="dialog" aria-controls="saveMenu">保存</button>
-          </span>
-        </div>
-        <button id="restoreSavedLookBtn" class="stagebtn" type="button" hidden>↩ 保存した見え方に戻す</button>
         <p id="hint"></p>
         <p id="compareMark" hidden>前の設定</p>
-        <button id="undoBtn" class="stagebtn" type="button" hidden aria-label="ひとつ前の設定にもどす" title="ひとつ前の設定にもどす"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3.5 8.5 8 13" /><path d="M4 8.5h10a5.5 5.5 0 0 1 0 11H9" /></svg></button>
-        <button id="lightsBtn" class="stagebtn" type="button" hidden>🌙 電気を消す</button>
         <div id="toast" role="status" aria-live="polite" hidden></div>
         <button id="showPanel" type="button" hidden>編集にもどす</button>
+        <div id="arUi" hidden>
+          <div class="arbar">
+            <p id="arMsg" role="status" aria-live="polite"></p>
+            <span id="arKind" role="group" aria-label="貼る所"><button type="button" data-kind="auto" aria-pressed="true">自動</button><button type="button" data-kind="floor" aria-pressed="false">床</button><button type="button" data-kind="wall" aria-pressed="false">壁</button></span>
+            <div class="arrow">
+              <button id="arClose" class="stagebtn" type="button" aria-label="AR をおわる">✕</button>
+              <button id="arPlace" class="stagebtn primary" type="button">ここに貼る</button>
+              <button id="arAgain" class="stagebtn" type="button" hidden>貼り直す</button>
+              <button id="arShot" class="stagebtn primary" type="button" hidden>📷 写真にとる</button>
+            </div>
+          </div>
+        </div>
       </main>
       <div id="menuBack" hidden></div>
       <div id="pickMenu" class="menu" role="dialog" aria-label="画像をえらぶ" hidden>
@@ -123,6 +126,14 @@
       <aside id="panel">
         <input id="onePicFile" type="file" accept="image/*,.zip,application/zip" multiple hidden />
         <p id="cardMsg" class="msg" hidden></p>
+        <div id="actionBar">
+          <button id="restoreSavedLookBtn" class="stagebtn" type="button" hidden>↩ 保存した見え方に戻す</button>
+          <button id="onePicBtn" class="stagebtn" type="button" aria-haspopup="dialog" aria-controls="pickMenu">＋ 画像<span class="lg">をえらぶ</span></button>
+          <button id="binderOpen" class="stagebtn" type="button" aria-label="バインダーを開く" title="バインダー">📖<span class="lg"> バインダー</span></button>
+          <button id="undoBtn" class="stagebtn" type="button" hidden aria-label="ひとつ前の設定にもどす" title="ひとつ前の設定にもどす"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3.5 8.5 8 13" /><path d="M4 8.5h10a5.5 5.5 0 0 1 0 11H9" /></svg></button>
+          <button id="lightsBtn" class="stagebtn" type="button" hidden>🌙<span class="lg"> 電気を消す</span></button>
+          <button id="saveOpen" class="stagebtn" type="button" aria-haspopup="dialog" aria-controls="saveMenu">保存</button>
+        </div>
         <nav id="tabs" role="tablist" aria-label="設定の切り替え">
           <button type="button" role="tab" data-tab="kind" class="on">素材</button>
           <button type="button" role="tab" data-tab="pattern">柄・色</button>
@@ -195,7 +206,7 @@
                 <h2>蓄光の色<span id="mkGlowColorName" class="pick"></span></h2>
                 <div id="mkGlowColor" class="swatches"></div>
               </div>
-              <p class="msg">舞台の左下の「🌙 電気を消す」で光ります</p>
+              <p class="msg">シールの下の 🌙（電気を消す）で光ります</p>
             </details>
             <details id="fxRibbon"><summary>動く星の帯<span class="val" id="sumRibbon"></span></summary>
               <div id="mkRibbon" class="chips"></div>
@@ -234,6 +245,7 @@
           </section>
 
           <section class="page" role="tabpanel" data-page="view" hidden>
+            <button id="mkAr" class="binderbtn" type="button">📷 AR で床や壁に貼る<small>カメラに映った所に、シールを貼って見ます</small></button>
             <button id="mkClean" class="binderbtn" type="button">鑑賞モード<small>設定を隠して、シールだけを大きく見ます</small></button>
             <h2>明かり</h2>
             <div id="mkLight" class="chips three"></div>
