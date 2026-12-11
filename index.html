@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>キラ工房 — ホロシールをつくる</title>
+    <title>KiraMorph（キラモルフ）— ホロシールをつくる</title>
     <meta name="theme-color" content="#16131f" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="キラ工房" />
+    <meta name="apple-mobile-web-app-title" content="キラモルフ" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
@@ -62,8 +62,8 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-DePiMpFS.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-FKwQ1mZt.css">
+    <script type="module" crossorigin src="./assets/index-uQz8e3-w.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DqZJhvOG.css">
   </head>
   <body>
     <div id="app">
@@ -229,6 +229,7 @@
         <div id="subrow">
           <button id="subBack" type="button" aria-label="素材の一覧にもどる" hidden>‹ 素材</button>
           <div id="subtabs" role="tablist" aria-label="項目の切り替え"></div>
+          <button id="flipNow" type="button" aria-label="裏返す" aria-pressed="false"><span aria-hidden="true">⇄</span><span id="flipLabel">裏</span></button>
           <button id="lightOpen" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="lightMenu"><span aria-hidden="true">☀</span><span id="lightNow">部屋</span><span class="tri" aria-hidden="true">▾</span></button>
         </div>
         <div id="pages">
@@ -340,6 +341,33 @@
               </div>
               <div class="buttons"><button id="mkFitReset" type="button">位置をもどす</button></div>
             </details></div>
+            <div class="sec" data-sec="裏面">
+              <h2>裏面</h2>
+              <div id="mkUra" class="chips five"></div>
+              <p id="uraNote" class="msg">色の紙に 1 色で刷った裏面が付きます。絵は自動で線になります</p>
+              <div id="uraPaperBox" hidden>
+                <p class="sublabel">紙の色<span id="mkUraPaperName" class="pick"></span></p>
+                <div id="mkUraPaper" class="swatches"></div>
+              </div>
+            </div>
+            <div class="sec" data-sec="裏の文字">
+              <div id="uraBox" class="uraform" hidden>
+                <label class="wide" for="uraText">説明文</label>
+                <textarea id="uraText" class="wide" rows="2" placeholder="どんなキャラかを 2〜3 行で"></textarea>
+                <label class="wide" for="uraFoot">最後の一言</label>
+                <input id="uraFoot" class="wide" type="text" enterkeyhint="done" />
+                <label for="uraRuby">名前のふりがな</label>
+                <label for="uraNo">番号</label>
+                <input id="uraRuby" type="text" enterkeyhint="done" />
+                <input id="uraNo" type="text" enterkeyhint="done" placeholder="1" />
+                <label for="uraCry1">叫び声（左）</label>
+                <label for="uraCry2">叫び声（右）</label>
+                <input id="uraCry1" type="text" enterkeyhint="done" placeholder="ゴゴゴ" />
+                <input id="uraCry2" type="text" enterkeyhint="done" placeholder="ドカーン!!" />
+                <label class="wide" for="uraSeries">シリーズ名</label>
+                <input id="uraSeries" class="wide" type="text" enterkeyhint="done" />
+              </div>
+            </div>
             <div class="sec" data-sec="元の画像">
               <label class="switch" id="mkFrameBox"><input id="onePicFrame" type="checkbox" /><span>枠と星を付ける</span></label>
               <div class="buttons">
