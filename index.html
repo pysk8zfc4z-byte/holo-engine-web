@@ -12,8 +12,8 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-Ci4-FHC4.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BBOhAqiL.css">
+    <script type="module" crossorigin src="./assets/index-BhOKRUMg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BlMp_b-D.css">
   </head>
   <body>
     <div id="app">
@@ -77,6 +77,7 @@
       </div>
       <div id="omakase" class="menu" role="dialog" aria-label="おまかせ 6 枚" hidden>
         <div class="mhead"><span>おまかせ 6 枚</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <p id="omkNote" hidden>1コマ目で素材を比較しています。選ぶと全コマの動きを確認できます</p>
         <div id="omkGrid"></div>
         <div class="omkfoot"><button id="omkPrev" type="button">‹ 前の 6 枚</button><button id="omkNext" class="primary" type="button">🎲 別の 6 枚</button></div>
       </div>
@@ -157,7 +158,7 @@
         <div id="pages">
           <section class="page" role="tabpanel" data-page="kind">
             <div class="sec seckind" data-sec="素材">
-              <button id="omakaseBtn" type="button" aria-haspopup="dialog" aria-controls="omakase"><span>🎲</span> <span>おまかせ</span> <span>6 枚</span><small>この絵で、光り方の違う 6 枚から選ぶ</small></button>
+              <button id="omakaseBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase"><span>🎲</span> <span>おまかせ</span> <span>6 枚</span><small>この絵で、光り方の違う 6 枚から選ぶ</small></button>
               <h2>シールの素材</h2>
               <div id="mkKind" class="chips pics"></div>
             </div>
