@@ -62,8 +62,8 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-Wzr9ox5a.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cyue0eK7.css">
+    <script type="module" crossorigin src="./assets/index-ZIotbK7v.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-25LwwDWa.css">
   </head>
   <body>
     <div id="app">
@@ -239,6 +239,7 @@
             <div class="sec seckind" data-sec="素材">
               <button id="omakaseBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase"><span>🎲</span> <span>おまかせ</span> <span>6 枚</span><small>この絵で、光り方の違う 6 枚から選ぶ</small></button>
               <h2>シールの素材</h2>
+              <div id="stockGroups" class="stockGroups" role="group" aria-label="素材の分類"></div>
               <div id="mkKind" class="chips pics"></div>
             </div>
             <!-- 素材の中身（柄・光り方・彫り・色）。スマホ: 素材を押すと、同じ欄がこの並びに替わる（src/main.ts の drillKind）。パソコン: 素材のすぐ下に並ぶ -->
@@ -262,6 +263,10 @@
             <div id="mkEtchBox" class="sec drill" data-sec="彫り" hidden>
               <h2>背景の彫り</h2>
               <div id="mkEtch" class="chips pics"></div>
+            </div>
+            <div id="studioBox" class="sec drill" data-sec="質感">
+              <h2>素材の質感</h2>
+              <div id="studioBase" class="studioRows"></div>
             </div>
             <div id="mkColorBox" class="sec drill" data-sec="色">
               <h2><span id="mkColorLabel">地の色</span><span id="mkColorName" class="pick"></span></h2>
@@ -291,6 +296,28 @@
           <section id="favPage" class="page" aria-labelledby="favOpen" data-page="fav" hidden></section>
           <section class="page fx" role="tabpanel" data-page="effect" hidden>
             <p class="pagenote">素材の上に足す加工です。行を押すと開きます</p>
+            <div class="sec" data-sec="部分加工"><details><summary>部分加工<span class="val" id="sumSpot"></span></summary>
+              <button type="button" class="spotOpen" id="spotOpen">＋ 場所を選んで加工</button>
+              <div id="spotList"></div>
+              <p class="studioNote">重なった場所は下の行が優先されます。↑ で順番を変更できます。</p>
+            </details></div>
+            <div class="sec" data-sec="表面・樹脂"><details><summary>表面・樹脂<span class="val" id="sumCoat"></span></summary>
+              <div id="studioCoat" class="studioRows"></div>
+            </details></div>
+            <div class="sec" data-sec="ホロフィルム"><details><summary>ホロフィルム<span class="val" id="sumFilm"></span></summary>
+              <div id="studioFilm" class="studioRows"></div>
+            </details></div>
+            <div class="sec" data-sec="めくる・削る"><details><summary>めくる・削る<span class="val" id="sumPlay"></span></summary>
+              <div id="studioPlay" class="studioRows">
+                <label>仕掛け<select id="revealMode"><option value="off">なし</option><option value="double">ダブルシール</option><option value="rub">スクラッチ</option></select></label>
+                <input id="secondFile" type="file" accept="image/*" hidden>
+                <button type="button" id="secondPick" hidden>下の絵を選ぶ</button>
+                <label hidden>下の素材<select id="linerStock"></select></label>
+                <label class="sliderRow" hidden>下の光沢<input type="range" id="linerPower" min="0" max="100"><output id="linerValue"></output></label>
+                <button type="button" id="tryPlay" hidden>鑑賞で試す</button>
+                <p id="playHint" class="studioNote"></p>
+              </div>
+            </details></div>
             <div class="sec" data-sec="盛り上げ"><details id="fxRelief"><summary>盛り上げ<span class="val" id="sumRelief"></span></summary>
               <div id="mkRelief" class="chips"></div>
               <div id="mkReliefPowerBox" class="powbox"><span>強さ</span><div id="mkReliefPower" class="powers" role="group" aria-label="強さ"></div></div>
