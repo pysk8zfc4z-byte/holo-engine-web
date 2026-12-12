@@ -62,8 +62,8 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-ZIotbK7v.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-25LwwDWa.css">
+    <script type="module" crossorigin src="./assets/index-B6Oxzy4-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cb_rZjkf.css">
   </head>
   <body>
     <div id="app">
@@ -99,6 +99,11 @@
       </div>
       <div id="saveMenu" class="menu right" role="dialog" aria-label="保存" hidden>
         <div class="mhead"><span>保存</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <div id="storageAlert" role="alert" hidden>
+          <p id="storageMessage"></p>
+          <button id="rescueWork" type="button">この作品をバックアップ（ZIP）</button>
+          <small>保存できる環境の「バインダー」→「管理」→「バックアップから戻す」で編集を再開できます。</small>
+        </div>
         <div class="savelist">
           <button id="onePicSave" class="primary" type="button" disabled><span id="onePicSaveLabel">バインダーに保存</span><small id="onePicSaveNote">あとで開き直せます</small></button>
           <button id="onePicCopy" type="button" hidden>複製して編集<small>別のシールとして保存（元はそのまま）</small></button>
@@ -113,7 +118,7 @@
           <div class="savelist">
             <button id="mkHtml" type="button">傾けられる HTML<small>受け取った人も指で傾けて見られます</small></button>
             <button id="mkSheet" type="button">角度違いを 1 枚に<small>傾けた 6 つの見え方を並べた画像</small></button>
-            <button id="onePicZip" type="button" disabled>制作データ<small>card.json と画像の ZIP</small></button>
+            <button id="onePicZip" type="button" disabled>制作データ（開発者向け）<small>card.json と画像の ZIP。バインダーへの復元には使えません</small></button>
           </div>
         </details>
       </div>
@@ -310,12 +315,20 @@
             <div class="sec" data-sec="めくる・削る"><details><summary>めくる・削る<span class="val" id="sumPlay"></span></summary>
               <div id="studioPlay" class="studioRows">
                 <label>仕掛け<select id="revealMode"><option value="off">なし</option><option value="double">ダブルシール</option><option value="rub">スクラッチ</option></select></label>
+                <input id="markFile" type="file" accept="image/*" hidden>
+                <div id="scratchRow" class="scratchRow" role="group" aria-label="削る図柄" hidden>
+                  <button type="button" id="markReset" data-mark="" aria-label="全面を銀色にする"><i></i><span>全面</span></button>
+                </div>
                 <input id="secondFile" type="file" accept="image/*" hidden>
                 <button type="button" id="secondPick" hidden>下の絵を選ぶ</button>
                 <label hidden>下の素材<select id="linerStock"></select></label>
                 <label class="sliderRow" hidden>下の光沢<input type="range" id="linerPower" min="0" max="100"><output id="linerValue"></output></label>
-                <button type="button" id="tryPlay" hidden>鑑賞で試す</button>
-                <p id="playHint" class="studioNote"></p>
+                <div id="scratchActions" hidden>
+                  <button type="button" id="markPick" hidden><img id="markThumb" alt="" hidden><span id="markLabel">＋ 図柄を読み込む</span></button>
+                  <button type="button" id="markCut" hidden title="画像の外周につながる単色背景を透明にする">背景を抜く</button>
+                  <button type="button" id="tryPlay" hidden>鑑賞で試す</button>
+                </div>
+                <p id="playHint" class="studioNote" aria-live="polite"></p>
               </div>
             </details></div>
             <div class="sec" data-sec="盛り上げ"><details id="fxRelief"><summary>盛り上げ<span class="val" id="sumRelief"></span></summary>
@@ -401,7 +414,7 @@
                 <textarea id="uraText" class="wide" rows="3" placeholder="どんなキャラかを 2〜3 行で"></textarea>
                 <label class="wide" for="uraFoot">最後の一言</label>
                 <input id="uraFoot" class="wide" type="text" enterkeyhint="done" />
-                <label for="uraRuby">名前のふりがな</label>
+                <label for="uraRuby">名前のふりがな<small id="rubyNote" hidden>見本のままです</small></label>
                 <label for="uraNo">番号</label>
                 <input id="uraRuby" type="text" enterkeyhint="done" />
                 <input id="uraNo" type="text" enterkeyhint="done" placeholder="1" />
