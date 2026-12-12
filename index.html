@@ -62,8 +62,8 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-DIpya5Kd.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-ug66T6V_.css">
+    <script type="module" crossorigin src="./assets/index-C2SYBID-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cyue0eK7.css">
   </head>
   <body>
     <div id="app">
@@ -116,14 +116,6 @@
             <button id="onePicZip" type="button" disabled>制作データ<small>card.json と画像の ZIP</small></button>
           </div>
         </details>
-      </div>
-      <div id="showMenu" class="menu right" role="dialog" aria-label="飾る" hidden>
-        <div class="mhead"><span>飾る</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
-        <div class="savelist">
-          <button id="mkAr" type="button">AR で床や壁に貼る<small>カメラに映った所に、シールを貼って見ます</small></button>
-          <button id="mkClean" type="button">大きく見る（鑑賞モード）<small>置く面や光を選んで、表と裏を眺めます</small></button>
-        </div>
-        <div class="buttons" id="showFeedback"></div>
       </div>
       <div id="lightMenu" class="menu" role="dialog" aria-label="明かり" hidden>
         <div class="mhead"><span>明かり<span class="hintx">シールをなぞって傾けられます</span></span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
@@ -214,7 +206,7 @@
           <button id="undoBtn" class="barbtn" type="button" disabled aria-label="ひとつ前にもどす"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 3.5 8.5 8 13" /><path d="M4 8.5h10a5.5 5.5 0 0 1 0 11H9" /></svg></span><span class="lb">もどす</span></button>
           <button id="redoBtn" class="barbtn" type="button" disabled aria-label="もどしたのをやり直す"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4 20.5 8.5 16 13" /><path d="M20 8.5H10a5.5 5.5 0 0 0 0 11h5" /></svg></span><span class="lb">やり直す</span></button>
           <button id="lightsBtn" class="barbtn" type="button" hidden aria-label="電気を消す"><span class="ic" aria-hidden="true">🌙</span><span class="lb">消灯</span></button>
-          <button id="showOpen" class="barbtn" aria-label="飾る" title="飾る" type="button" aria-haspopup="dialog" aria-controls="showMenu"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 5 2.2 6.8L19 14l-6.8 2.2L10 23l-2.2-6.8L1 14l6.8-2.2zM19 2v6m-3-3h6" /></svg></span><span class="lb">飾る</span></button>
+          <button id="showOpen" class="barbtn" aria-label="鑑賞モードを開く" title="鑑賞モード" type="button"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 12C4 7.5 7.4 5 12 5s8 2.5 10.4 7C20 16.5 16.6 19 12 19S4 16.5 1.6 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></span><span class="lb">鑑賞</span></button>
           <button id="binderOpen" class="barbtn" type="button" aria-label="バインダー（保存した作品の一覧）を開く"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500Z" /><path d="M12 6.500V20" /></svg></span><span class="lb"><span class="lng">バインダー</span><span class="sht">作品集</span></span></button>
           <button id="saveOpen" class="barbtn main" type="button" aria-haspopup="dialog" aria-controls="saveMenu"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7.500 10 12 14.500 16.500 10" /><path d="M4.500 16.500V20h15v-3.500" /></svg></span><span class="lb">保存</span></button>
         </div>
@@ -376,8 +368,10 @@
             </div>
             <div class="sec" data-sec="裏の文字">
               <div id="uraBox" class="uraform" hidden>
+                <label class="wide" id="uraNameLabel" for="uraName">裏の名前</label>
+                <input id="uraName" class="wide" type="text" enterkeyhint="done" />
                 <label class="wide" for="uraText">説明文</label>
-                <textarea id="uraText" class="wide" rows="2" placeholder="どんなキャラかを 2〜3 行で"></textarea>
+                <textarea id="uraText" class="wide" rows="3" placeholder="どんなキャラかを 2〜3 行で"></textarea>
                 <label class="wide" for="uraFoot">最後の一言</label>
                 <input id="uraFoot" class="wide" type="text" enterkeyhint="done" />
                 <label for="uraRuby">名前のふりがな</label>
