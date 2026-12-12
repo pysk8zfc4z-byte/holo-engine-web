@@ -62,8 +62,8 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-tmMwOCly.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BKr3fpXd.css">
+    <script type="module" crossorigin src="./assets/index-CwuqSXcw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Ce3Fr6pc.css">
   </head>
   <body>
     <div id="app">
@@ -73,6 +73,9 @@
         <canvas id="glowView"></canvas>
         <canvas id="alignView" hidden></canvas>
         <img id="srcOverlay" alt="" hidden />
+        <!-- スマホの上の隅（2026-12-12 の UI 改善案: 左上 = もどす・やり直す、右上 = バインダー・保存。まん中はカメラの所なので空ける）。中身は src/main.ts の placeControls が移す -->
+        <div id="topL" class="topgrp" role="group" aria-label="もどす・やり直す"></div>
+        <div id="topR" class="topgrp"></div>
         <p id="hint"></p>
         <p id="compareMark" hidden>前の設定</p>
         <button id="updateBtn" type="button" hidden>新しい版があります・更新する</button>
@@ -221,11 +224,18 @@
           <button id="binderOpen" class="barbtn" type="button" aria-label="バインダー（保存した作品の一覧）を開く"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500Z" /><path d="M12 6.500V20" /></svg></span><span class="lb"><span class="lng">バインダー</span><span class="sht">作品集</span></span></button>
           <button id="saveOpen" class="barbtn main" type="button" aria-haspopup="dialog" aria-controls="saveMenu"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7.500 10 12 14.500 16.500 10" /><path d="M4.500 16.500V20h15v-3.500" /></svg></span><span class="lb">保存</span></button>
         </div>
+        <!-- スマホ: シールのすぐ下の 3 つ（明かり・お気に入り・裏面） -->
+        <div id="quickRow">
+          <button id="favQuick" type="button" aria-label="お気に入りの設定を開く"><span aria-hidden="true">☆</span><span class="lb">お気に入り</span></button>
+        </div>
+        <!-- 編集メニュー: スマホは ＋画像 と ✧飾る をタブの両脇に -->
+        <div id="editBar">
         <nav id="tabs" role="tablist" aria-label="設定の切り替え">
           <button type="button" role="tab" data-tab="kind" class="on">素材・柄</button>
           <button type="button" role="tab" data-tab="effect">加工</button>
           <button type="button" role="tab" data-tab="name">文字・形</button>
         </nav>
+        </div>
         <!-- シールのすぐ下の列: 項目の切り替え（スマホだけ）と、いつも見える明かりのボタン（パソコンは舞台の右下） -->
         <div id="subrow">
           <button id="subBack" type="button" aria-label="素材の一覧にもどる" hidden>‹ 素材</button>
