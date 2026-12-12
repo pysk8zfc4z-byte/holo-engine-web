@@ -62,8 +62,8 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-D_t2Wn0E.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cb_rZjkf.css">
+    <script type="module" crossorigin src="./assets/index-WjX2xIFy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B9XZLfjF.css">
   </head>
   <body>
     <div id="app">
@@ -110,9 +110,10 @@
           <button id="onePicRegen" type="button" hidden>最新の方式で作り直す<small>保存すると別のシールになる（元はそのまま）</small></button>
         </div>
         <h2>書き出す</h2>
-        <div class="savetwo">
+        <div class="savetwo saveExports">
           <button id="mkPng" type="button">画像<small>今の見え方を 1 枚</small></button>
           <button id="mkVideo" type="button">動画<small>傾けて光る数秒</small></button>
+          <button id="mkWallpaper" type="button">ライブ壁紙<small>スマホ用の縦動画</small></button>
         </div>
         <details id="saveMore" class="fold"><summary>ほかの形で書き出す</summary>
           <div class="savelist">
@@ -146,6 +147,48 @@
         <p id="omkNote" hidden>1コマ目で素材を比較しています。選ぶと全コマの動きを確認できます</p>
         <div id="omkGrid"></div>
         <div class="omkfoot"><button id="omkPrev" type="button">‹ 前の 6 枚</button><button id="omkNext" class="primary" type="button">🎲 別の 6 枚</button></div>
+      </div>
+      <div id="wallMenu" class="menu center" role="dialog" aria-label="ライブ壁紙" hidden>
+        <div class="mhead"><span>ライブ壁紙</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <div class="wallOS" role="group" aria-label="使うスマホ">
+          <button id="wallIOS" type="button">iPhone</button>
+          <button id="wallAndroid" type="button">Android</button>
+        </div>
+        <div class="wallLayout">
+          <div id="wallPhone">
+            <canvas id="wallPreview" aria-label="壁紙の配置"></canvas>
+            <video id="wallVideo" muted playsinline loop hidden></video>
+            <span aria-hidden="true" id="wallClock">9:41</span>
+          </div>
+          <div class="wallOptions">
+            <div id="wallSpecs"></div>
+            <fieldset id="wallEdit">
+              <legend>背景</legend>
+              <div class="wallSkies">
+                <button data-sky="aurora" aria-label="オーロラ" title="オーロラ" type="button"></button>
+                <button data-sky="pearl" aria-label="パール" title="パール" type="button"></button>
+                <button data-sky="night" aria-label="黒" title="黒" type="button"></button>
+              </div>
+              <label>大きさ<output id="wallSizeOut"></output><input id="wallSize" type="range" min="40" max="90" value="76"></label>
+              <label>上下位置<output id="wallYOut"></output><input id="wallY" type="range" min="46" max="68" value="54"></label>
+            </fieldset>
+            <button id="wallAgain" type="button" hidden>配置を調整</button>
+            <button id="wallPlay" type="button" hidden>再生</button>
+            <small>時計は書き出されません</small>
+          </div>
+        </div>
+        <div id="wallModes" class="wallOS" role="group" aria-label="Androidの壁紙形式" hidden>
+          <button type="button" id="wallLoop">動画</button>
+          <button type="button" id="wallTilt">傾き連動</button>
+        </div>
+        <p id="wallGuide"></p>
+        <progress id="wallBar" max="1" value="0" aria-label="壁紙の進みぐあい" hidden></progress>
+        <p id="wallMsg" role="status"></p>
+        <div class="wallActions">
+          <button type="button" id="wallLive" class="primary" style="grid-column:1/-1" hidden>Live Photoを写真に保存</button>
+          <button type="button" id="wallPng">静止画を保存</button>
+          <button type="button" class="primary" id="wallMake">動画を作る</button>
+        </div>
       </div>
       <div id="videoMenu" class="menu center" role="dialog" aria-label="動画で保存" hidden>
         <div class="mhead"><span>動画で保存</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
