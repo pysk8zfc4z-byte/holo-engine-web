@@ -62,8 +62,8 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-sru4BDd2.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B9XZLfjF.css">
+    <script type="module" crossorigin src="./assets/index-0xXyxsW2.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CNDsGx99.css">
   </head>
   <body>
     <div id="app">
@@ -227,8 +227,17 @@
           <span id="binderHint"></span>
         </div>
         <div id="binderMgr" class="bmgr" hidden>
-          <p class="bmgr-note">シールを 1 枚えらんでから、下のボタンを押します<span id="mkGalleryCount"></span></p>
+          <div id="bmTools" hidden>
+            <input type="search" id="bmQuery" placeholder="名前・タイトルで検索" aria-label="シールを検索" maxlength="90" autocomplete="off">
+            <div class="bmRow">
+              <select id="bmKind" aria-label="種類で絞り込む"></select>
+              <select id="bmSort" aria-label="並び順"><option value="recent">新しい順</option><option value="oldest">古い順</option><option value="name">名前順</option></select>
+            </div>
+            <div class="bmResult"><span id="mkGalleryCount" role="status"></span><button id="bmClear" type="button" hidden>絞り込みを解除</button></div>
+          </div>
           <div id="mkGallery" class="gallery"></div>
+          <button id="bmMore" type="button" hidden>もっと見る</button>
+          <p id="bmNoResults" class="msg" hidden>一致するシールがありません。</p>
           <p id="mkGalleryEmpty" class="msg">まだシールがありません。シールを作って「保存」→「バインダーに保存」を押すか、バックアップから戻せます。</p>
           <div id="bmActions" class="bmactions">
             <p id="bmSel" class="bmsel">えらんでいません</p>
@@ -315,6 +324,15 @@
             <div id="mkEtchBox" class="sec drill" data-sec="彫り" hidden>
               <h2>背景の彫り</h2>
               <div id="mkEtch" class="chips pics"></div>
+            </div>
+            <div id="devilBox" class="sec drill" data-sec="背景色" hidden>
+              <h2>軌道ポップの背景色</h2>
+              <div class="devilColors">
+                <label>円の色<input type="color" id="devilDisc" aria-label="円の色" /></label>
+                <button type="button" id="devilSwap" aria-label="円と外側の色を入れ替える">⇄</button>
+                <label>外側の色<input type="color" id="devilField" aria-label="外側の色" /></label>
+              </div>
+              <div id="devilPairs" role="group" aria-label="配色の見本"></div>
             </div>
             <div id="studioBox" class="sec drill" data-sec="質感">
               <h2>素材の質感</h2>
@@ -406,9 +424,10 @@
 
           <section class="page" role="tabpanel" data-page="name" hidden>
             <div class="sec" data-sec="名前">
-              <h2>上に入れる名前</h2>
+              <h2>表の名前</h2>
               <input id="onePicTitle" type="text" maxlength="14" enterkeyhint="done" placeholder="（空なら入れない）" />
-              <p class="msg">14 文字まで。打つとすぐ入ります</p>
+              <input id="frontRuby" type="text" aria-label="表のふりがな" maxlength="20" enterkeyhint="done" placeholder="ふりがな（任意）" hidden />
+              <p id="frontNameHint" class="msg">14 文字まで。打つとすぐ入ります</p>
             </div>
             <div class="sec" data-sec="文字の色">
               <h2>文字の色<span id="mkTitleColorName" class="pick"></span></h2>
@@ -444,10 +463,10 @@
           </section>
 
           <section id="uraPage" class="page" aria-label="裏面の設定" data-page="ura" hidden>
-            <div class="sec" data-sec="種類・紙の色">
-              <h2>裏面の種類</h2>
+            <div class="sec" data-sec="シンボル・紙の色">
+              <h2>裏面のシンボル</h2>
               <div id="mkUra" class="chips five"></div>
-              <p id="uraNote" class="msg">種類を選ぶと、表の絵から線画を作り、紙の色や文字を変えられます。</p>
+              <p id="uraNote" class="msg">シンボルを選ぶと、表の絵から線画を作り、紙の色や文字を変えられます。</p>
               <div id="uraPaperBox" hidden>
                 <p class="sublabel">紙の色<span id="mkUraPaperName" class="pick"></span></p>
                 <div id="mkUraPaper" class="swatches"></div>
@@ -465,8 +484,8 @@
                 <label for="uraNo">番号</label>
                 <input id="uraRuby" type="text" enterkeyhint="done" />
                 <input id="uraNo" type="text" enterkeyhint="done" placeholder="1" />
-                <label for="uraCry1">叫び声（左）</label>
-                <label for="uraCry2">叫び声（右）</label>
+                <label for="uraCry1">セリフ（左）</label>
+                <label for="uraCry2">セリフ（右）</label>
                 <input id="uraCry1" type="text" enterkeyhint="done" placeholder="ゴゴゴ" />
                 <input id="uraCry2" type="text" enterkeyhint="done" placeholder="ドカーン!!" />
                 <label class="wide" for="uraSeries">シリーズ名</label>
