@@ -62,8 +62,8 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-CZaf5tYx.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C_dZlMnD.css">
+    <script type="module" crossorigin src="./assets/index-CK3dtxhd.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DoGYi8_C.css">
   </head>
   <body>
     <div id="app">
@@ -190,6 +190,19 @@
         <div id="wallFormats" class="wallOS" role="group" aria-label="Live Photoの形式" hidden>
           <button type="button" id="wallLock">ロック画面用</button>
           <button type="button" id="wallAlbum">通常のLive Photo</button>
+        </div>
+        <div id="wallApp" hidden>
+          <a id="wallApk" href="./downloads/KiraMorph-Wallpaper-0.2.0.apk" download>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            <span>壁紙アプリをダウンロード<small>KiraMorph Wallpaper β ・ Android 8以上</small></span>
+            <span>APK<small>4 MB</small></span>
+          </a>
+          <details>
+            <summary>インストール方法と注意点</summary>
+            <p>Google Play未公開の検証版（0.2.0）です。ライブ壁紙に対応したAndroid端末で、保存したAPKを開いてください。端末によっては、このブラウザからのインストールに許可が必要です。</p>
+            <p>アプリを開き「傾き連動の ZIP を読み込む」で作品を選び、「壁紙の設定へ」を押します。</p>
+            <a href="./downloads/KiraMorph-Wallpaper-0.2.0.apk.sha256" download>確認用のSHA-256を保存</a>
+          </details>
         </div>
         <p id="wallGuide"></p>
         <progress id="wallBar" max="1" value="0" aria-label="壁紙の進みぐあい" hidden></progress>
