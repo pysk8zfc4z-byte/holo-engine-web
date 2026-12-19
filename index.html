@@ -62,8 +62,8 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-CQYgDyt8.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-jexVAMHo.css">
+    <script type="module" crossorigin src="./assets/index-tWcHnE4z.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CDCW-_VU.css">
   </head>
   <body>
     <div id="app">
@@ -97,6 +97,67 @@
           <button value="cancel" autofocus>キャンセル</button>
           <button value="clear" id="clearConfirm">クリアする</button>
         </form>
+      </dialog>
+      <dialog id="promptDialog" aria-labelledby="promptHeading">
+        <header>
+          <h2 id="promptHeading">ChatGPT用プロンプト</h2>
+          <button type="button" aria-label="閉じる" id="promptClose" autofocus>×</button>
+        </header>
+        <form autocomplete="off">
+          <div class="promptMode" role="group" aria-label="原画の作り方">
+            <label><input type="radio" name="source" value="words" checked /><span>言葉から</span></label>
+            <label><input type="radio" name="source" value="photo" id="promptPhoto" /><span>写真から</span></label>
+          </div>
+          <p id="promptTip"></p>
+          <div class="promptLabel"><label id="promptSubjectLabel" for="promptSubject"></label>
+            <button type="button" id="promptExample">例を入れる</button>
+          </div>
+          <textarea id="promptSubject" maxlength="600" rows="2"></textarea>
+          <div class="promptPair">
+            <label>テイスト<select name="style">
+              <option value="classic">王道レトロ</option><option value="angel">天使風</option>
+              <option value="guardian">お守り風</option><option value="devil">悪魔風</option>
+            </select></label>
+            <label>ポーズ<select name="pose">
+              <option value="auto">おまかせ</option><option value="front">正面</option>
+              <option value="jump">ジャンプ</option><option value="action">アクション</option>
+            </select></label>
+          </div>
+          <div class="promptLayout">
+            <figure>
+              <div id="promptPreview" aria-hidden="true"><img src="./samples/thumbs/king.png" alt="" loading="lazy" /></div>
+              <figcaption>配置例<span id="promptMargins"></span></figcaption>
+            </figure>
+            <div>
+              <label>画像サイズ<select name="size" aria-label="画像サイズ">
+                <option value="1024">1024 × 1024 px</option><option value="1536">1536 × 1536 px</option>
+                <option value="2048">2048 × 2048 px</option>
+              </select></label>
+              <label>キャラの位置<select name="position">
+                <option value="lower">下寄せ（上に余白）</option><option value="center">中央</option>
+                <option value="upper">上寄せ（下に余白）</option>
+              </select></label>
+              <label>背景<select name="background">
+                <option value="clear">透明 PNG</option><option value="white">白一色</option><option value="green">緑一色</option>
+              </select></label>
+            </div>
+          </div>
+          <label class="promptScale">キャラの大きさ<output id="promptScale" for="promptSize"></output>
+            <input name="scale" id="promptSize" type="range" min="60" max="92" step="2" value="78" />
+          </label>
+          <p class="promptHint">名前とホロは後からKiraMorphで追加します。上に名前を入れるなら、下寄せがおすすめです。</p>
+          <details><summary>コピーする文を確認</summary>
+            <textarea id="promptResult" rows="9" aria-label="コピーするプロンプト" readonly></textarea>
+          </details>
+          <button type="button" id="promptReset">入力した説明を残して設定をリセット</button>
+        </form>
+        <footer>
+          <button type="button" id="promptCopy">
+            <svg class="toolIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/><rect x="8" y="8" width="14" height="14" rx="3"/></svg>
+            <span>プロンプトをコピー</span>
+          </button>
+          <p id="promptStatus" role="status"></p>
+        </footer>
       </dialog>
       <div id="pickMenu" class="menu" role="dialog" aria-label="見本を選ぶ" hidden>
         <div class="mhead"><span>見本を選ぶ</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
@@ -319,6 +380,10 @@
                 <button id="startFrames" type="button">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="15" height="15" rx="3"/><path d="M3 7v11a3 3 0 0 0 3 3h11M12 8l4 2.5-4 2.5z"/></svg>
                   <span>動くシール<small>連続画像・ZIP</small></span>
+                </button>
+                <button id="startPrompt" type="button" aria-haspopup="dialog" aria-controls="promptDialog">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v16l4-4h11a2 2 0 0 0 2-2v-3M7 8h4m-4 4h8M18 1q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"/></svg>
+                  <span>プロンプト<small>ChatGPT用</small></span>
                 </button>
               </div>
               <div class="starterHead"><strong>見本で試す</strong><button type="button" id="allSamples" aria-controls="pickMenu" aria-haspopup="dialog">すべて見る ›</button></div>
