@@ -62,10 +62,22 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-tWcHnE4z.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CDCW-_VU.css">
+    <script type="module" crossorigin src="./assets/index-ULJTKzvg.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer-CUzlIEg2.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D8xhgp3Q.css">
   </head>
   <body>
+    <section id="gpuHelp" hidden aria-labelledby="gpuTitle">
+      <div>
+        <img src="./icon-192.png" alt="" width="60" height="60" loading="lazy">
+        <h1 id="gpuTitle">シールを描画できません</h1>
+        <p>描画には WebGL 2 が必要です。他のアプリやタブを閉じてから、もう一度お試しください。</p>
+        <button id="gpuRetry" type="button">もう一度読み込む</button>
+        <p>このブラウザのバインダーとお気に入りは、ZIP に書き出して別の環境に移せます。下書きは含まれません。</p>
+        <button id="gpuBackup" type="button">バックアップを書き出す</button>
+        <p role="status" id="gpuStatus"></p>
+      </div>
+    </section>
     <div id="app">
       <main id="stage">
         <canvas id="view"></canvas>
@@ -79,11 +91,13 @@
             <div id="topR">
             <button id="favOpen" type="button" class="barbtn" aria-label="お気に入り" title="お気に入り" aria-pressed="false" aria-controls="favPage">
               <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1z"/></svg>
+              <span class="lb">お気に入り</span>
             </button>
             </div>
           </div>
         </div>
         <p id="hint"></p>
+        <p id="restoreDrawing" role="status" hidden>描画を復旧しています。しばらくお待ちください。</p>
         <p id="compareMark" hidden>前の設定</p>
         <button id="updateBtn" type="button" hidden>新しい版があります・更新する</button>
         <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -109,6 +123,7 @@
             <label><input type="radio" name="source" value="photo" id="promptPhoto" /><span>写真から</span></label>
           </div>
           <p id="promptTip"></p>
+          <p class="promptPrivacy">写真や入力内容は自動送信しません。</p>
           <div class="promptLabel"><label id="promptSubjectLabel" for="promptSubject"></label>
             <button type="button" id="promptExample">例を入れる</button>
           </div>
@@ -164,36 +179,48 @@
         <div id="sampleFilter" class="sfilter" role="group" aria-label="見本のしぼり込み"></div>
         <div id="mkSample" class="samples grid"></div>
       </div>
-      <div id="saveMenu" class="menu right" role="dialog" aria-label="保存" hidden>
-        <div class="mhead"><span>保存・書き出し</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+      <div id="saveMenu" class="menu right" role="dialog" aria-modal="true" aria-labelledby="saveHeading" hidden>
+        <div class="mhead"><span id="saveHeading">保存・書き出し</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <p id="exportStatus" class="msg" role="status" hidden></p>
         <div id="storageAlert" role="alert" hidden>
           <p id="storageMessage"></p>
           <button id="rescueWork" type="button">この作品をバックアップ（ZIP）</button>
           <small>保存できる環境の「バインダー」→「管理」→「バックアップから戻す」で編集を再開できます。</small>
         </div>
         <div class="savelist">
-          <button id="onePicSave" class="primary" type="button" disabled><span id="onePicSaveLabel">バインダーに保存</span><small id="onePicSaveNote">あとで開き直せます</small></button>
+          <button id="onePicSave" class="primary" type="button" disabled><span id="onePicSaveLabel">バインダーに保存</span><small id="onePicSaveNote">この端末に残して、あとで編集</small></button>
           <button id="onePicCopy" type="button" hidden>複製して編集<small>別のシールとして保存（元はそのまま）</small></button>
           <button id="onePicRegen" type="button" hidden>最新の方式で作り直す<small>保存すると別のシールになる（元はそのまま）</small></button>
         </div>
-        <h2>書き出す</h2>
+        <h2>画像や動画で見せる<span>鑑賞用</span></h2>
         <div class="savetwo saveExports">
-          <button id="mkPng" type="button">画像<small>今の見え方を 1 枚</small></button>
-          <button id="mkVideo" type="button">動画<small>傾けて光る数秒</small></button>
+          <button id="mkPng" type="button">画像<small>今の光をPNGに</small></button>
+          <button id="mkVideo" type="button">動画<small>傾けた数秒間</small></button>
+          <button id="mkHtml" type="button">HTML<small>指で傾けられる</small></button>
+        </div>
+        <div class="exportPair saveExtras">
+          <button id="mkSheet" type="button">角度一覧<small>6 方向を 1 枚に</small></button>
           <button id="mkWallpaper" type="button">ライブ壁紙<small>iPhone・Android</small></button>
         </div>
-        <details id="saveMore" class="fold"><summary>ほかの形で書き出す</summary>
+        <h2>バックアップ<span>別の端末でも編集</span></h2>
+        <div class="exportPair transfer">
+          <button id="oneBackup" type="button">この作品の ZIP</button>
+          <button id="manageBackups" type="button" aria-haspopup="dialog" aria-controls="binder">全作品・復元 <span aria-hidden="true">›</span></button>
+        </div>
+        <p id="backupStatus" role="status" hidden></p>
+        <details id="saveMore" class="fold"><summary>開発者向けデータ</summary>
           <div class="savelist">
-            <button id="mkHtml" type="button">傾けられる HTML<small>受け取った人も指で傾けて見られます</small></button>
-            <button id="mkSheet" type="button">角度違いを 1 枚に<small>傾けた 6 つの見え方を並べた画像</small></button>
-            <button id="onePicZip" type="button" disabled>制作データ（開発者向け）<small>card.json と画像の ZIP。バインダーへの復元には使えません</small></button>
+            <button id="onePicZip" type="button" disabled>制作データの ZIP<small>card.json と画像の ZIP。バインダーへの復元には使えません</small></button>
           </div>
         </details>
       </div>
       <div id="lightMenu" class="menu" role="dialog" aria-label="明かり" hidden>
-        <div class="mhead"><span>明かり<span class="hintx">シールをなぞって傾けられます</span></span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <div class="mhead"><span>明かり</span><button id="mkCenter" type="button" title="ゆらゆらを止めて、今の持ち方を正面にする">正面へ</button><button type="button" id="lightJump" aria-controls="lightMenu">背景・傾き ↓</button><button class="mclose" type="button" aria-label="とじる">✕</button></div>
         <div class="lsec">
           <div id="mkLight" class="chips three"></div>
+          <p id="shopNote" class="framenote" hidden>上下にゆっくりなぞると、暗い地に色が浮かびます。</p>
+          <label class="switch" id="foilFinishBox" hidden><input id="foilFinish" type="checkbox" /><span><span id="foilLabel"></span><small id="foilHint"></small></span></label>
+          <label class="switch" id="rememberBox"><input id="rememberLight" type="checkbox" disabled /><span>この光源を作品に記憶<small id="rememberHint">オフなら素材ごとの明かりで開きます</small></span></label>
           <p id="mkFrameNote" class="framenote" hidden></p>
           <label class="switch"><input id="mkGlare" type="checkbox" checked /><span>光源の映り込み<small>切ると、明かりの照り返しが消えます</small></span></label>
         </div>
@@ -204,7 +231,6 @@
         <div class="lsec">
           <label class="switch"><input id="wobble" type="checkbox" /><span>ゆらゆら動かす<small>指でさわると止まります</small></span></label>
           <div class="buttons">
-            <button id="mkCenter" type="button">正面にもどす</button>
             <button id="mkSensor" type="button">本体を傾けて見る</button>
           </div>
         </div>
@@ -349,7 +375,7 @@
           <button id="redoBtn" class="barbtn" type="button" disabled aria-label="もどしたのをやり直す"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4 20.5 8.5 16 13" /><path d="M20 8.5H10a5.5 5.5 0 0 0 0 11h5" /></svg></span><span class="lb">やり直す</span></button>
           <button id="lightsBtn" class="barbtn" type="button" hidden aria-label="電気を消す"><span class="ic" aria-hidden="true">🌙</span><span class="lb">消灯</span></button>
           <button id="showOpen" class="barbtn" aria-label="鑑賞モードを開く" title="鑑賞モード" type="button"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 12C4 7.5 7.4 5 12 5s8 2.5 10.4 7C20 16.5 16.6 19 12 19S4 16.5 1.6 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></span><span class="lb">鑑賞</span></button>
-          <button id="binderOpen" class="barbtn" type="button" aria-label="バインダー（保存した作品の一覧）を開く"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500Z" /><path d="M12 6.500V20" /></svg></span><span class="lb"><span class="lng">バインダー</span><span class="sht">作品集</span></span></button>
+          <button id="binderOpen" class="barbtn" type="button" aria-label="バインダー（保存した作品の一覧）を開く"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500Z" /><path d="M12 6.500V20" /></svg></span><span class="lb">バインダー</span></button>
         </div>
         <div id="quickRow">
           <div id="historyTools" role="group" aria-label="もどす・やり直す"></div>
@@ -375,18 +401,25 @@
               <div class="startChoices">
                 <button id="startImage" type="button">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m4 17 5-5 3 3 4-5 5 6"/><circle cx="9" cy="8.5" r="1.4"/></svg>
-                  <span>画像を選ぶ<small>写真・イラスト 1枚</small></span>
+                  <span>画像を選ぶ<small>写真<span class="longNote">・イラスト</span></small></span>
                 </button>
                 <button id="startFrames" type="button">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="15" height="15" rx="3"/><path d="M3 7v11a3 3 0 0 0 3 3h11M12 8l4 2.5-4 2.5z"/></svg>
-                  <span>動くシール<small>連続画像・ZIP</small></span>
+                  <span>動くシール<small>連番<span class="longNote">画像</span>・ZIP</small></span>
                 </button>
-                <button id="startPrompt" type="button" aria-haspopup="dialog" aria-controls="promptDialog">
+                <button id="startPrompt" type="button" aria-label="ChatGPT用の文を作る（プロンプト）" aria-haspopup="dialog" aria-controls="promptDialog">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v16l4-4h11a2 2 0 0 0 2-2v-3M7 8h4m-4 4h8M18 1q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"/></svg>
-                  <span>プロンプト<small>ChatGPT用</small></span>
+                  <span>AI用の文<span class="promptVerb">を作る</span><small>ChatGPT向け</small></span>
                 </button>
               </div>
-              <div class="starterHead"><strong>見本で試す</strong><button type="button" id="allSamples" aria-controls="pickMenu" aria-haspopup="dialog">すべて見る ›</button></div>
+              <div class="starterHead">
+                <strong>見本で試す</strong>
+                <button type="button" id="starterToggle" aria-expanded="true" aria-controls="starterSamples">
+                  <span class="miniSamples" aria-hidden="true"><img loading="lazy" fetchpriority="low" decoding="async" data-preview="./samples/thumbs/king.png" alt=""><img loading="lazy" fetchpriority="low" decoding="async" data-preview="./samples/thumbs/mirul.png" alt=""><img loading="lazy" fetchpriority="low" decoding="async" data-preview="./samples/thumbs/hakurai.png" alt=""></span>
+                  見本で試す<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" id="allSamples" aria-controls="pickMenu" aria-haspopup="dialog">すべて見る ›</button>
+              </div>
               <div id="starterSamples" class="samples grid"></div>
             </div>
           </section>
