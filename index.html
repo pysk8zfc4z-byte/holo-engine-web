@@ -62,9 +62,9 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-ULJTKzvg.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/renderer-CUzlIEg2.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-D8xhgp3Q.css">
+    <script type="module" crossorigin src="./assets/index-5KBLSw1x.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer-DnRlrZWp.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BawGFzqR.css">
   </head>
   <body>
     <section id="gpuHelp" hidden aria-labelledby="gpuTitle">
@@ -84,19 +84,19 @@
         <canvas id="glowView"></canvas>
         <canvas id="alignView" hidden></canvas>
         <button id="srcOverlay" type="button" aria-label="元画像の表示を閉じる" hidden><canvas id="sourceCanvas"></canvas></button>
-        <!-- カメラの下の操作列。ボタンは placeControls で移す -->
+        <!-- スマホの上の列 = 作品の操作: もどす・やり直す ／ 一言 ／ バインダー・保存。ボタンは 1 組だけで、placeControls が移す -->
         <div id="topTools">
           <div id="previewTools">
-            <div id="lightTools"></div>
-            <div id="topR">
-            <button id="favOpen" type="button" class="barbtn" aria-label="お気に入り" title="お気に入り" aria-pressed="false" aria-controls="favPage">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1z"/></svg>
-              <span class="lb">お気に入り</span>
-            </button>
-            </div>
+            <div id="historyTools" role="group" aria-label="もどす・やり直す"></div>
+            <div id="topR"></div>
           </div>
         </div>
+        <!-- スマホの、シールを見る道具（明かり・鑑賞・元画像・裏面）。シールの左右か、すぐ下に並ぶ（src/stageFit.ts） -->
+        <div id="stageTools">
+          <div id="lightTools" role="group" aria-label="明かりと鑑賞"></div>
+        </div>
         <p id="hint"></p>
+        <button id="faceFront" type="button" hidden>正面へ</button>
         <p id="restoreDrawing" role="status" hidden>描画を復旧しています。しばらくお待ちください。</p>
         <p id="compareMark" hidden>前の設定</p>
         <button id="updateBtn" type="button" hidden>新しい版があります・更新する</button>
@@ -105,16 +105,16 @@
       </main>
       <div id="menuBack" hidden></div>
       <dialog id="clearDialog" aria-labelledby="clearHeading" aria-describedby="clearNote">
-        <h2 id="clearHeading">設定をクリアしますか？</h2>
+        <h2 id="clearHeading">設定をリセットしますか？</h2>
         <p id="clearNote">元画像と入力した文字は残ります。位置・サイズ・形・文字色・裏面のデザインを初期値に戻し、素材をプリズムにして加工を外します。</p>
         <form method="dialog">
           <button value="cancel" autofocus>キャンセル</button>
-          <button value="clear" id="clearConfirm">クリアする</button>
+          <button value="clear" id="clearConfirm">リセットする</button>
         </form>
       </dialog>
       <dialog id="promptDialog" aria-labelledby="promptHeading">
         <header>
-          <h2 id="promptHeading">ChatGPT用プロンプト</h2>
+          <h2 id="promptHeading">ChatGPT用の文</h2>
           <button type="button" aria-label="閉じる" id="promptClose" autofocus>×</button>
         </header>
         <form autocomplete="off">
@@ -130,8 +130,8 @@
           <textarea id="promptSubject" maxlength="600" rows="2"></textarea>
           <div class="promptPair">
             <label>テイスト<select name="style">
-              <option value="classic">王道レトロ</option><option value="angel">天使風</option>
-              <option value="guardian">お守り風</option><option value="devil">悪魔風</option>
+              <option value="classic">王道レトロ</option><option value="angel">宝石ロイヤル</option>
+              <option value="guardian">森のメルヘン</option><option value="devil">怪獣コミカル</option>
             </select></label>
             <label>ポーズ<select name="pose">
               <option value="auto">おまかせ</option><option value="front">正面</option>
@@ -162,14 +162,14 @@
           </label>
           <p class="promptHint">名前とホロは後からKiraMorphで追加します。上に名前を入れるなら、下寄せがおすすめです。</p>
           <details><summary>コピーする文を確認</summary>
-            <textarea id="promptResult" rows="9" aria-label="コピーするプロンプト" readonly></textarea>
+            <textarea id="promptResult" rows="9" aria-label="コピーする文" readonly></textarea>
           </details>
           <button type="button" id="promptReset">入力した説明を残して設定をリセット</button>
         </form>
         <footer>
           <button type="button" id="promptCopy">
             <svg class="toolIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/><rect x="8" y="8" width="14" height="14" rx="3"/></svg>
-            <span>プロンプトをコピー</span>
+            <span>文をコピー</span>
           </button>
           <p id="promptStatus" role="status"></p>
         </footer>
@@ -189,50 +189,52 @@
         </div>
         <div class="savelist">
           <button id="onePicSave" class="primary" type="button" disabled><span id="onePicSaveLabel">バインダーに保存</span><small id="onePicSaveNote">この端末に残して、あとで編集</small></button>
-          <button id="onePicCopy" type="button" hidden>複製して編集<small>別のシールとして保存（元はそのまま）</small></button>
+          <button id="onePicCopy" type="button" hidden>別のシールで保存<small>元のシールも残る</small></button>
           <button id="onePicRegen" type="button" hidden>最新の方式で作り直す<small>保存すると別のシールになる（元はそのまま）</small></button>
         </div>
         <h2>画像や動画で見せる<span>鑑賞用</span></h2>
         <div class="savetwo saveExports">
           <button id="mkPng" type="button">画像<small>今の光をPNGに</small></button>
           <button id="mkVideo" type="button">動画<small>傾けた数秒間</small></button>
-          <button id="mkHtml" type="button">HTML<small>指で傾けられる</small></button>
         </div>
         <div class="exportPair saveExtras">
-          <button id="mkSheet" type="button">角度一覧<small>6 方向を 1 枚に</small></button>
-          <button id="mkWallpaper" type="button">ライブ壁紙<small>iPhone・Android</small></button>
+          <button id="mkHtml" type="button">傾くページ<small>指で傾けられる</small></button>
+          <button id="mkSheet" type="button">6つの角度<small>1 枚に並べる</small></button>
+          <button id="mkWallpaper" type="button">動く壁紙<small>iPhone・Android</small></button>
         </div>
         <h2>バックアップ<span>別の端末でも編集</span></h2>
+        <p id="keepNote" class="msg" hidden></p>
         <div class="exportPair transfer">
-          <button id="oneBackup" type="button">この作品の ZIP</button>
+          <button id="oneBackup" type="button">この作品だけ</button>
           <button id="manageBackups" type="button" aria-haspopup="dialog" aria-controls="binder">全作品・復元 <span aria-hidden="true">›</span></button>
         </div>
         <p id="backupStatus" role="status" hidden></p>
-        <details id="saveMore" class="fold"><summary>開発者向けデータ</summary>
+        <details id="saveMore" class="fold"><summary>くわしい人向けのデータ</summary>
           <div class="savelist">
             <button id="onePicZip" type="button" disabled>制作データの ZIP<small>card.json と画像の ZIP。バインダーへの復元には使えません</small></button>
           </div>
         </details>
       </div>
       <div id="lightMenu" class="menu" role="dialog" aria-label="明かり" hidden>
-        <div class="mhead"><span>明かり</span><button id="mkCenter" type="button" title="ゆらゆらを止めて、今の持ち方を正面にする">正面へ</button><button type="button" id="lightJump" aria-controls="lightMenu">背景・傾き ↓</button><button class="mclose" type="button" aria-label="とじる">✕</button></div>
-        <div class="lsec">
+        <div class="mhead"><span>明かり</span><div id="lightTabs" role="group" aria-label="明かりの窓の切り替え"><button type="button" data-part="light" aria-pressed="true">明かり</button><button type="button" data-part="move" aria-pressed="false">背景・動き</button></div><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <div class="lsec" data-part="light">
           <div id="mkLight" class="chips three"></div>
-          <p id="shopNote" class="framenote" hidden>上下にゆっくりなぞると、暗い地に色が浮かびます。</p>
-          <label class="switch" id="foilFinishBox" hidden><input id="foilFinish" type="checkbox" /><span><span id="foilLabel"></span><small id="foilHint"></small></span></label>
-          <label class="switch" id="rememberBox"><input id="rememberLight" type="checkbox" disabled /><span>この光源を作品に記憶<small id="rememberHint">オフなら素材ごとの明かりで開きます</small></span></label>
           <p id="mkFrameNote" class="framenote" hidden></p>
-          <label class="switch"><input id="mkGlare" type="checkbox" checked /><span>光源の映り込み<small>切ると、明かりの照り返しが消えます</small></span></label>
+          <p id="shopNote" class="framenote" hidden>高い所の明かりです。上へゆっくりなぞると、暗い地に色が浮かびます。</p>
+          <label class="switch" id="rememberBox"><input id="rememberLight" type="checkbox" disabled /><span>この作品は、この明かりで開く<small id="rememberHint">オフの時は、素材に合う明かりで開きます</small></span></label>
+          <label class="switch"><input id="mkGlare" type="checkbox" checked /><span>明かりの映り込み<small>切ると、明かりの照り返しが消えます</small></span></label>
         </div>
-        <div class="lsec">
+        <div class="lsec" data-part="move">
           <h2>うしろの色</h2>
           <div id="mkStageBg" class="chips"></div>
         </div>
-        <div class="lsec">
+        <div class="lsec" data-part="move">
           <label class="switch"><input id="wobble" type="checkbox" /><span>ゆらゆら動かす<small>指でさわると止まります</small></span></label>
           <div class="buttons">
             <button id="mkSensor" type="button">本体を傾けて見る</button>
+            <button id="mkCenter" type="button" title="ゆらゆらを止めて、今の持ち方を正面にする">正面へ</button>
           </div>
+          <p id="moveMsg" class="msg" role="status"></p>
         </div>
       </div>
       <div id="omakase" class="menu" role="dialog" aria-label="おまかせ 6 枚" hidden>
@@ -241,8 +243,8 @@
         <div id="omkGrid"></div>
         <div class="omkfoot"><button id="omkPrev" type="button">‹ 前の 6 枚</button><button id="omkNext" class="primary" type="button">🎲 別の 6 枚</button></div>
       </div>
-      <div id="wallMenu" class="menu center" role="dialog" aria-label="ライブ壁紙" hidden>
-        <div class="mhead"><span>ライブ壁紙</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+      <div id="wallMenu" class="menu center" role="dialog" aria-label="動く壁紙" hidden>
+        <div class="mhead"><span>動く壁紙</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
         <div class="wallOS" role="group" aria-label="使うスマホ">
           <button id="wallIOS" type="button">iPhone</button>
           <button id="wallAndroid" type="button">Android</button>
@@ -307,13 +309,14 @@
         <p id="vidMsg" class="msg" role="status"></p>
         <button id="vidSave" class="primary" type="button" hidden>動画を保存する</button>
       </div>
-      <div id="favMenu" class="menu center" role="dialog" aria-label="設定のお気に入り" hidden>
-        <div class="mhead"><span id="favTitle">今の設定を残す</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+      <div id="favMenu" class="menu center" role="dialog" aria-label="お気に入り" hidden>
+        <div class="mhead"><span id="favTitle">今の見た目を覚える</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
         <label class="favlabel" for="favName">名前</label>
         <input id="favName" type="text" maxlength="14" enterkeyhint="done" />
-        <button id="favSave" class="primary" type="button">お気に入りに残す</button>
+        <p id="favApart" class="msg" hidden></p>
+        <button id="favSave" class="primary" type="button">覚える</button>
         <div id="favEditBox" hidden>
-          <button id="favUpdate" class="sub" type="button">今の設定で置きかえる</button>
+          <button id="favUpdate" class="sub" type="button">今の見た目に置きかえる</button>
           <button id="favDelete" class="danger" type="button">消す</button>
         </div>
       </div>
@@ -344,7 +347,7 @@
           <div id="mkGallery" class="gallery"></div>
           <button id="bmMore" type="button" hidden>もっと見る</button>
           <p id="bmNoResults" class="msg" hidden>一致するシールがありません。</p>
-          <p id="mkGalleryEmpty" class="msg">まだシールがありません。シールを作って「保存」→「バインダーに保存」を押すか、バックアップから戻せます。</p>
+          <p id="mkGalleryEmpty" class="msg">まだ&#8203;シールが&#8203;ありません。&#8203;シールを&#8203;作って&#8203;「保存」→&#8203;「バインダーに&#8203;保存」を&#8203;押すか、&#8203;バックアップから&#8203;戻せます。</p>
           <div id="bmActions" class="bmactions">
             <p id="bmSel" class="bmsel">えらんでいません</p>
             <div class="buttons">
@@ -357,44 +360,46 @@
             </div>
           </div>
           <h2>まとめて</h2>
+          <p id="backupNote" class="msg" hidden></p>
           <div class="savelist">
             <button id="backupBtn" type="button">全部をバックアップ<small>シールとお気に入りを 1 つの ZIP に</small></button>
             <button id="restoreBtn" type="button">バックアップから戻す<small>今あるシールは消さずに足します</small></button>
           </div>
+          <p id="restoreResult" class="msg" role="status" hidden></p>
           <input id="restoreFile" type="file" accept=".zip,application/zip" hidden>
         </div>
       </div>
+      <!-- スマホのパネルの行き先の高さ（--rest・--raised）を読む目印。広げている途中でも、着いた時の高さが分かる -->
+      <i id="restMark" aria-hidden="true"></i>
       <aside id="panel">
         <input id="onePicFile" type="file" accept="image/*,.zip,application/zip" multiple hidden />
         <p id="cardMsg" class="msg" hidden></p>
         <div id="actionBar">
           <button id="saveOpen" class="barbtn main" type="button" aria-haspopup="dialog" aria-controls="saveMenu"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7.500 10 12 14.500 16.500 10" /><path d="M4.500 16.500V20h15v-3.500" /></svg></span><span class="lb">保存</span></button>
           <button id="restoreSavedLookBtn" class="stagebtn" type="button" hidden>↩ 保存した見え方に戻す</button>
-          <button id="clearSettings" type="button" aria-haspopup="dialog" aria-controls="clearDialog" aria-label="設定クリア" disabled><span>設定</span>クリア</button>
+          <button id="clearSettings" type="button" aria-haspopup="dialog" aria-controls="clearDialog" aria-label="設定をリセット" disabled><span>設定を</span>リセット</button>
           <button id="undoBtn" class="barbtn" type="button" disabled aria-label="ひとつ前にもどす"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 3.5 8.5 8 13" /><path d="M4 8.5h10a5.5 5.5 0 0 1 0 11H9" /></svg></span><span class="lb">もどす</span></button>
           <button id="redoBtn" class="barbtn" type="button" disabled aria-label="もどしたのをやり直す"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4 20.5 8.5 16 13" /><path d="M20 8.5H10a5.5 5.5 0 0 0 0 11h5" /></svg></span><span class="lb">やり直す</span></button>
-          <button id="lightsBtn" class="barbtn" type="button" hidden aria-label="電気を消す"><span class="ic" aria-hidden="true">🌙</span><span class="lb">消灯</span></button>
+          <button id="lightsBtn" class="barbtn" type="button" hidden aria-label="消灯する（電気を消す）"><span class="ic" aria-hidden="true">🌙</span><span class="lb">消灯</span></button>
           <button id="showOpen" class="barbtn" aria-label="鑑賞モードを開く" title="鑑賞モード" type="button"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 12C4 7.5 7.4 5 12 5s8 2.5 10.4 7C20 16.5 16.6 19 12 19S4 16.5 1.6 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></span><span class="lb">鑑賞</span></button>
           <button id="binderOpen" class="barbtn" type="button" aria-label="バインダー（保存した作品の一覧）を開く"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500Z" /><path d="M12 6.500V20" /></svg></span><span class="lb">バインダー</span></button>
         </div>
         <div id="quickRow">
-          <div id="historyTools" role="group" aria-label="もどす・やり直す"></div>
-          <button id="sheetToggle" type="button" aria-expanded="false" aria-controls="pages" aria-label="調整パネルを広げる">
-            <span id="sheetLabel">広げる</span>
-          </button>
+          <button id="sheetToggle" type="button" aria-expanded="false" aria-controls="pages" aria-label="調整パネルを広げる"></button>
         </div>
         <div id="subrow">
-          <button id="subBack" type="button" aria-label="素材の一覧にもどる" hidden>‹ 素材</button>
-          <button id="subList" type="button" hidden>‹ 一覧</button>
+          <!-- スマホ: もどる先（加工の一覧・素材・表）と、開いている物の名前 -->
+          <button id="subBack" type="button" hidden></button>
+          <strong id="subTitle" hidden></strong>
           <div id="subtabs" role="tablist" aria-label="項目の切り替え"></div>
           <div id="viewTools" role="group" aria-label="シールの表示">
-            <button id="mkSource" type="button" disabled aria-pressed="false" aria-controls="srcOverlay">元画像</button>
-            <button id="flipNow" type="button" aria-label="裏面を見る" aria-controls="uraPage" aria-pressed="false"><span aria-hidden="true">⇄</span><span id="flipLabel">裏面</span></button>
+            <button id="mkSource" type="button" disabled aria-pressed="false" aria-controls="srcOverlay"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 3.4 3.2L16 11l4.4 5"/><circle cx="8.6" cy="8.8" r="1.3"/></svg><span class="lb">元画像</span></button>
+            <button id="flipNow" type="button" aria-label="裏面を見る" aria-controls="uraPage" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.4-3.4M20 16H7l3.4 3.4"/></svg><span class="lb" id="flipLabel">裏面</span></button>
           </div>
-          <button id="lightOpen" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="lightMenu"><span aria-hidden="true">☀</span><span id="lightNow">部屋</span><span class="tri" aria-hidden="true">▾</span></button>
+          <button id="lightOpen" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="lightMenu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg><span class="lb">明かり</span><span id="lightNow">部屋</span><span class="tri" aria-hidden="true">▾</span></button>
         </div>
         <div id="pages">
-          <!-- スマホで加工を開いた時と「一覧」を押した時の項目 -->
+          <!-- スマホの加工の一覧 -->
           <div id="secList" class="seclist" hidden></div>
           <section class="page" id="imagePage" aria-label="画像を選ぶ" data-page="image" hidden>
             <div class="sec startPane" data-sec="画像">
@@ -405,19 +410,15 @@
                 </button>
                 <button id="startFrames" type="button">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="15" height="15" rx="3"/><path d="M3 7v11a3 3 0 0 0 3 3h11M12 8l4 2.5-4 2.5z"/></svg>
-                  <span>動くシール<small>連番<span class="longNote">画像</span>・ZIP</small></span>
+                  <span>動くシール<small>絵を2枚以上</small></span>
                 </button>
-                <button id="startPrompt" type="button" aria-label="ChatGPT用の文を作る（プロンプト）" aria-haspopup="dialog" aria-controls="promptDialog">
+                <button id="startPrompt" type="button" aria-label="AI用の文を作る（ChatGPT向け）" aria-haspopup="dialog" aria-controls="promptDialog">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v16l4-4h11a2 2 0 0 0 2-2v-3M7 8h4m-4 4h8M18 1q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"/></svg>
                   <span>AI用の文<span class="promptVerb">を作る</span><small>ChatGPT向け</small></span>
                 </button>
               </div>
               <div class="starterHead">
                 <strong>見本で試す</strong>
-                <button type="button" id="starterToggle" aria-expanded="true" aria-controls="starterSamples">
-                  <span class="miniSamples" aria-hidden="true"><img loading="lazy" fetchpriority="low" decoding="async" data-preview="./samples/thumbs/king.png" alt=""><img loading="lazy" fetchpriority="low" decoding="async" data-preview="./samples/thumbs/mirul.png" alt=""><img loading="lazy" fetchpriority="low" decoding="async" data-preview="./samples/thumbs/hakurai.png" alt=""></span>
-                  見本で試す<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
                 <button type="button" id="allSamples" aria-controls="pickMenu" aria-haspopup="dialog">すべて見る ›</button>
               </div>
               <div id="starterSamples" class="samples grid"></div>
@@ -426,11 +427,12 @@
           <section class="page" aria-label="素材と柄" data-page="kind">
             <div class="sec seckind" data-sec="素材">
               <button id="omakaseBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase"><span aria-hidden="true"></span> <span>おまかせ</span> <span>6 枚</span><small>この絵で、光り方の違う 6 枚から選ぶ</small></button>
+              <button id="favOpen" type="button" aria-controls="favPage"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1z"/></svg><span>お気に入り</span></button>
               <h2>シールの素材</h2>
               <div id="stockGroups" class="stockGroups" role="group" aria-label="素材の分類"></div>
               <div id="mkKind" class="chips pics"></div>
             </div>
-            <!-- 素材の中身（柄・光り方・彫り・色）。スマホ: 素材を押すと、同じ欄がこの並びに替わる（src/main.ts の drillKind）。パソコン: 素材のすぐ下に並ぶ -->
+            <!-- 素材の中身（柄・光り方・彫り・色）。スマホ: 上の札で切り替える（src/main.ts の TAB_NAME）。パソコン: 素材のすぐ下に並ぶ -->
             <div id="mkPrismBox" class="sec drill" data-sec="柄">
               <h2>プリズムの柄</h2>
               <div id="mkPrism" class="chips pics"></div>
@@ -442,13 +444,14 @@
             <div id="mkSplitBox" class="sec drill" data-sec="分け方" hidden>
               <h2>色の分け方</h2>
               <div id="mkSplit" class="chips pics live"></div>
+              <p id="splitNote" class="msg" hidden>この光り方は、色が決まっています。光り方が「レインボー」「順に光る」「ぷっくり」「ラメ」の時に選べます</p>
             </div>
             <div id="mkAngleBox" class="sec drill" data-sec="部位の角度" hidden>
               <h2>部位の角度</h2>
               <label class="switch"><input id="angleAuto" type="checkbox" /><span>色ごとに角度をずらす<small>同じ色の部分は一緒に光ります</small></span></label>
-              <button class="spotOpen" type="button" id="angleOpen">ホロをタップして角度を変更</button>
+              <button class="spotOpen" type="button" id="angleOpen">場所を選んで角度を変える</button>
               <div id="angleList"></div>
-              <p class="studioNote">手動の指定が優先されます。重なった部分には下の行の角度が反映されます。</p>
+              <p class="studioNote" id="angleNote" hidden>重なった所は、下の行の角度になります。</p>
               <button class="spotOpen" type="button" id="angleReset" hidden>角度をすべて戻す</button>
             </div>
             <div id="mkBackBox" class="sec drill" data-sec="背景">
@@ -469,10 +472,6 @@
               </div>
               <div id="devilPairs" role="group" aria-label="配色の見本"></div>
             </div>
-            <div id="studioBox" class="sec drill" data-sec="質感">
-              <h2>素材の質感</h2>
-              <div id="studioBase" class="studioRows"></div>
-            </div>
             <div id="mkColorBox" class="sec drill" data-sec="色">
               <h2><span id="mkColorLabel">地の色</span><span id="mkColorName" class="pick"></span></h2>
               <div id="mkColor" class="swatches"></div>
@@ -481,11 +480,16 @@
               <h2>光の強さ</h2>
               <div id="mkShine" class="chips"></div>
             </div>
+            <div id="studioBox" class="sec drill" data-sec="質感">
+              <h2>素材の質感</h2>
+              <label class="switch" id="foilFinishBox" hidden><input id="foilFinish" type="checkbox" /><span><span id="foilLabel"></span><small id="foilHint"></small></span></label>
+              <div id="studioBase" class="studioRows"></div>
+            </div>
             <div class="sec secfav" data-sec="お気に入り">
-              <div class="favhead"><h2>お気に入りの設定</h2><button id="favManage" type="button" aria-pressed="false" hidden>整理</button><button id="favAdd" type="button" aria-haspopup="dialog" aria-controls="favMenu">＋ 残す</button></div>
-              <p id="favNote" class="msg" hidden>名前を変える・消す物を押します</p>
+              <div class="favhead"><h2>お気に入り</h2><button id="favManage" type="button" aria-pressed="false" hidden>整理</button><button id="favAdd" type="button" aria-haspopup="dialog" aria-controls="favMenu">＋ 今の見た目を覚える</button></div>
+              <p id="favNote" class="msg" hidden>名前を変える物・消す物を押します</p>
               <div id="favRow" class="samples" hidden></div>
-              <p id="favEmpty" class="msg phone">今の設定に名前を付けて残せます</p>
+              <p id="favEmpty" class="msg phone">素材と加工の組み合わせを覚えて、別の絵にも使えます</p>
             </div>
             <div id="mkStyleBox" class="sec" data-sec="絵の調整">
               <h2>絵の種類<span id="mkStyleNow" class="pick"></span></h2>
@@ -497,31 +501,52 @@
             </div>
           </section>
 
-          <!-- スマホでは上部の星から開く -->
+          <!-- スマホでは、素材の並びの「お気に入り」から開く -->
           <section id="favPage" class="page" aria-labelledby="favOpen" data-page="fav" hidden></section>
           <section class="page fx" aria-label="加工" data-page="effect" hidden>
             <p class="pagenote">素材の上に足す加工です。行を押すと開きます</p>
-            <div class="sec" data-sec="部分加工"><details><summary>部分加工<span class="val" id="sumSpot"></span></summary>
-              <button type="button" class="spotOpen" id="spotOpen">＋ 場所を選んで加工</button>
-              <div id="spotList"></div>
-              <p class="studioNote">重なった場所は下の行が優先されます。↑ で順番を変更できます。</p>
+            <div class="sec" data-sec="盛り上げ"><details id="fxRelief"><summary>盛り上げ<span class="val" id="sumRelief"></span></summary>
+              <div id="mkRelief" class="chips"></div>
+              <div id="mkReliefPowerBox" class="powbox"><span>強さ</span><div id="mkReliefPower" class="powers" role="group" aria-label="強さ"></div></div>
+            </details></div>
+            <div class="sec" data-sec="箔・ツヤ"><details id="fxFinish"><summary>箔・ツヤ<span class="val" id="sumFinish"></span></summary>
+              <div id="mkFinish" class="chips"></div>
+              <div id="mkFinishPowerBox" class="powbox"><span>強さ</span><div id="mkFinishPower" class="powers" role="group" aria-label="強さ"></div></div>
             </details></div>
             <div class="sec" data-sec="表面・樹脂"><details><summary>表面・樹脂<span class="val" id="sumCoat"></span></summary>
               <div id="studioCoat" class="studioRows"></div>
+            </details></div>
+            <div class="sec" data-sec="暗くすると光る"><details id="fxGlow"><summary>暗くすると光る（蓄光）<span class="val" id="sumGlow"></span></summary>
+              <div id="mkGlow" class="chips"></div>
+              <div id="mkGlowColorBox">
+                <h2>光る色<span id="mkGlowColorName" class="pick"></span></h2>
+                <div id="mkGlowColor" class="swatches"></div>
+              </div>
+              <div id="mkGlowPowerBox" class="powbox"><span>強さ</span><div id="mkGlowPower" class="powers" role="group" aria-label="強さ"></div></div>
+              <button type="button" class="seeBtn" id="seeGlow" hidden>電気を消して見る</button>
+            </details></div>
+            <div class="sec" data-sec="かくし絵"><details id="fxHidden"><summary>かくし絵<span class="val" id="sumHidden"></span></summary>
+              <div id="mkHidden" class="chips"></div>
+              <div id="mkHiddenPowerBox" class="powbox"><span>強さ</span><div id="mkHiddenPower" class="powers" role="group" aria-label="強さ"></div></div>
+              <button type="button" class="seeBtn" id="seeHidden" hidden>ライトを当てて見る</button>
+              <p class="msg">明かりが「スマホのライト」の時だけ、奥に浮かびます</p>
+            </details></div>
+            <div class="sec" data-sec="きらめく星空"><details id="fxRibbon"><summary>きらめく星空<span class="val" id="sumRibbon"></span></summary>
+              <div id="mkRibbon" class="chips"></div>
             </details></div>
             <div class="sec" data-sec="ホロフィルム"><details><summary>ホロフィルム<span class="val" id="sumFilm"></span></summary>
               <div id="studioFilm" class="studioRows"></div>
             </details></div>
             <div class="sec" data-sec="めくる・削る"><details><summary>めくる・削る<span class="val" id="sumPlay"></span></summary>
               <div id="studioPlay" class="studioRows">
-                <label>仕掛け<select id="revealMode"><option value="off">なし</option><option value="double">ダブルシール</option><option value="rub">スクラッチ</option></select></label>
+                <div id="revealMode" class="chips" role="group" aria-label="仕掛け"></div>
                 <input id="markFile" type="file" accept="image/*" hidden>
                 <div id="scratchRow" class="scratchRow" role="group" aria-label="削る図柄" hidden>
                   <button type="button" id="markReset" data-mark="" aria-label="全面を銀色にする"><i></i><span>全面</span></button>
                 </div>
                 <input id="secondFile" type="file" accept="image/*" hidden>
                 <button type="button" id="secondPick" hidden>下の絵を選ぶ</button>
-                <label hidden>下の素材<select id="linerStock"></select></label>
+                <div id="linerStock" hidden></div>
                 <label class="sliderRow" hidden>下の光沢<input type="range" id="linerPower" min="0" max="100"><output id="linerValue"></output></label>
                 <div id="scratchActions" hidden>
                   <button type="button" id="markPick" hidden><img id="markThumb" alt="" hidden><span id="markLabel">＋ 図柄を読み込む</span></button>
@@ -531,30 +556,12 @@
                 <p id="playHint" class="studioNote" aria-live="polite"></p>
               </div>
             </details></div>
-            <div class="sec" data-sec="盛り上げ"><details id="fxRelief"><summary>盛り上げ<span class="val" id="sumRelief"></span></summary>
-              <div id="mkRelief" class="chips"></div>
-              <div id="mkReliefPowerBox" class="powbox"><span>強さ</span><div id="mkReliefPower" class="powers" role="group" aria-label="強さ"></div></div>
+            <div class="sec" data-sec="部分加工"><details><summary>部分加工<span class="val" id="sumSpot"></span></summary>
+              <button type="button" class="spotOpen" id="spotOpen">＋ 場所を選んで加工</button>
+              <div id="spotList"></div>
+              <p class="studioNote" id="spotNote" hidden>重なった所は、下の行の加工になります。↑ で順番を替えられます。</p>
             </details></div>
-            <div class="sec" data-sec="箔・ツヤ"><details id="fxFinish"><summary>箔・ツヤ<span class="val" id="sumFinish"></span></summary>
-              <div id="mkFinish" class="chips"></div>
-              <div id="mkFinishPowerBox" class="powbox"><span>強さ</span><div id="mkFinishPower" class="powers" role="group" aria-label="強さ"></div></div>
-            </details></div>
-            <div class="sec" data-sec="暗くすると光る"><details id="fxGlow"><summary>暗くすると光る（蓄光）<span class="val" id="sumGlow"></span></summary>
-              <div id="mkGlow" class="chips"></div>
-              <div id="mkGlowColorBox">
-                <h2>光る色<span id="mkGlowColorName" class="pick"></span></h2>
-                <div id="mkGlowColor" class="swatches"></div>
-              </div>
-              <div id="mkGlowPowerBox" class="powbox"><span>強さ</span><div id="mkGlowPower" class="powers" role="group" aria-label="強さ"></div></div>
-            </details></div>
-            <div class="sec" data-sec="かくし絵"><details id="fxHidden"><summary>かくし絵<span class="val" id="sumHidden"></span></summary>
-              <div id="mkHidden" class="chips"></div>
-              <div id="mkHiddenPowerBox" class="powbox"><span>強さ</span><div id="mkHiddenPower" class="powers" role="group" aria-label="強さ"></div></div>
-              <p class="msg">スマホのライトの明かりの時だけ、奥に浮かびます</p>
-            </details></div>
-            <div class="sec" data-sec="きらめく星空"><details id="fxRibbon"><summary>きらめく星空<span class="val" id="sumRibbon"></span></summary>
-              <div id="mkRibbon" class="chips"></div>
-            </details></div>
+            <button type="button" id="fxClear" hidden>加工を全部外す</button>
           </section>
 
           <section class="page" aria-label="配置・サイズ・文字" data-page="name" hidden>
@@ -575,14 +582,16 @@
             <div class="sec" data-sec="名前">
               <h2>表の名前</h2>
               <div id="mkNameShape" class="powers" role="group" aria-label="名前の並べ方"></div>
-              <input id="onePicTitle" type="text" maxlength="14" enterkeyhint="done" aria-label="表の文字" placeholder="名前やタイトルを入力（任意）" />
-              <input id="frontRuby" type="text" aria-label="表のふりがな" maxlength="20" enterkeyhint="done" placeholder="ふりがな（任意）" hidden />
-              <p id="frontNameHint" class="msg">14 文字まで。打つとすぐ入ります</p>
+              <div class="nameRows">
+                <label for="onePicTitle">名前</label><input id="onePicTitle" type="text" maxlength="14" enterkeyhint="done" placeholder="入れなくてもよい" />
+                <label for="frontRuby">ふりがな</label><input id="frontRuby" type="text" maxlength="20" enterkeyhint="done" placeholder="漢字の上に付きます" />
+              </div>
+              <p id="frontNameHint" class="msg">名前は 14 文字まで</p>
             </div>
             <div class="sec" data-sec="文字の色">
               <h2>文字の色<span id="mkTitleColorName" class="pick"></span></h2>
-              <label class="switch" id="mkNameSweepBox" hidden><input id="mkNameSweep" type="checkbox" /><span>入力した名前を一文字ずつ光らせる<small>橙・緑・水色・青の順に繰り返します</small></span></label>
               <div id="mkTitleColor" class="swatches"></div>
+              <label class="switch" id="mkNameSweepBox" hidden><input id="mkNameSweep" type="checkbox" /><span>名前を1文字ずつ違う色で光らせる<small>橙・緑・水色・青の順に繰り返します</small></span></label>
               <label class="switch" id="mkTitleSweepBox" hidden><input id="mkTitleSweep" type="checkbox" checked /><span>画像の題字を一文字ずつ光らせる<small>文字色が「おまかせ」なら4色が順に並びます</small></span></label>
               <p class="msg" id="titleColorHint">ホロは正面でこの色。金・銀一色は箔の色のまま</p>
             </div>
@@ -594,10 +603,10 @@
           </section>
 
           <section id="uraPage" class="page" aria-label="裏面の設定" data-page="ura" hidden>
-            <div class="sec" data-sec="シンボル・紙の色">
-              <h2>裏面のシンボル</h2>
+            <div class="sec" data-sec="マーク・紙の色">
+              <h2>裏面のマーク</h2>
               <div id="mkUra" class="chips five"></div>
-              <p id="uraNote" class="msg">シンボルを選ぶと、表の絵から線画を作り、紙の色や文字を変えられます。</p>
+              <p id="uraNote" class="msg">マークを選ぶと、表の絵から線画を作ります。紙の色や文字も変えられます。</p>
               <div id="uraPaperBox" hidden>
                 <p class="sublabel">紙の色<span id="mkUraPaperName" class="pick"></span></p>
                 <div id="mkUraPaper" class="swatches"></div>
