@@ -62,9 +62,9 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-5KBLSw1x.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/renderer-DnRlrZWp.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BawGFzqR.css">
+    <script type="module" crossorigin src="./assets/index-CfNPKQp3.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer-t5T_bKa1.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-U0pPyGad.css">
   </head>
   <body>
     <section id="gpuHelp" hidden aria-labelledby="gpuTitle">
@@ -81,6 +81,7 @@
     <div id="app">
       <main id="stage">
         <canvas id="view"></canvas>
+        <div id="buildActivity" hidden role="progressbar" aria-label="シールを作成中"></div>
         <canvas id="glowView"></canvas>
         <canvas id="alignView" hidden></canvas>
         <button id="srcOverlay" type="button" aria-label="元画像の表示を閉じる" hidden><canvas id="sourceCanvas"></canvas></button>
@@ -97,7 +98,10 @@
         </div>
         <p id="hint"></p>
         <button id="faceFront" type="button" hidden>正面へ</button>
-        <p id="restoreDrawing" role="status" hidden>描画を復旧しています。しばらくお待ちください。</p>
+        <div id="restoreDrawing" hidden>
+          <span id="restoreNote" role="status"></span>
+          <button id="restoreAction" type="button" hidden>バックアップを開く</button>
+        </div>
         <p id="compareMark" hidden>前の設定</p>
         <button id="updateBtn" type="button" hidden>新しい版があります・更新する</button>
         <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -180,7 +184,7 @@
         <div id="mkSample" class="samples grid"></div>
       </div>
       <div id="saveMenu" class="menu right" role="dialog" aria-modal="true" aria-labelledby="saveHeading" hidden>
-        <div class="mhead"><span id="saveHeading">保存・書き出し</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <div class="mhead"><span id="saveHeading">保存・書き出し</span><span id="saveSummary" role="status" aria-atomic="true"></span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
         <p id="exportStatus" class="msg" role="status" hidden></p>
         <div id="storageAlert" role="alert" hidden>
           <p id="storageMessage"></p>
@@ -197,6 +201,7 @@
           <button id="mkPng" type="button">画像<small>今の光をPNGに</small></button>
           <button id="mkVideo" type="button">動画<small>傾けた数秒間</small></button>
         </div>
+        <button type="button" id="mkPngCrop" hidden>拡大している部分だけを PNG にする</button>
         <div class="exportPair saveExtras">
           <button id="mkHtml" type="button">傾くページ<small>指で傾けられる</small></button>
           <button id="mkSheet" type="button">6つの角度<small>1 枚に並べる</small></button>
@@ -211,6 +216,7 @@
         <p id="backupStatus" role="status" hidden></p>
         <details id="saveMore" class="fold"><summary>くわしい人向けのデータ</summary>
           <div class="savelist">
+            <button id="mkPngFine" type="button">高精細 PNG<small>同じサイズで輪郭をなめらかに。通常より時間がかかります</small></button>
             <button id="onePicZip" type="button" disabled>制作データの ZIP<small>card.json と画像の ZIP。バインダーへの復元には使えません</small></button>
           </div>
         </details>
@@ -234,14 +240,15 @@
             <button id="mkSensor" type="button">本体を傾けて見る</button>
             <button id="mkCenter" type="button" title="ゆらゆらを止めて、今の持ち方を正面にする">正面へ</button>
           </div>
+          <label class="switch" hidden><input id="holdReference" type="checkbox" /><span>正面の基準を固定<small>傾けたままでも、光が元に戻りません</small></span></label>
           <p id="moveMsg" class="msg" role="status"></p>
         </div>
       </div>
-      <div id="omakase" class="menu" role="dialog" aria-label="おまかせ 6 枚" hidden>
-        <div class="mhead"><span>おまかせ 6 枚</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+      <div id="omakase" class="menu" role="dialog" aria-label="6枚見比べる" hidden>
+        <div class="mhead"><span>6枚見比べる</span><button id="omkMotion" type="button" aria-pressed="false" aria-controls="omkGrid">動かす</button><button class="mclose" type="button" aria-label="とじる">✕</button></div>
         <p id="omkNote" hidden>1コマ目で素材を比較しています。選ぶと全コマの動きを確認できます</p>
         <div id="omkGrid"></div>
-        <div class="omkfoot"><button id="omkPrev" type="button">‹ 前の 6 枚</button><button id="omkNext" class="primary" type="button">🎲 別の 6 枚</button></div>
+        <div class="omkfoot"><button id="omkPrev" type="button">‹ 前の6枚</button><button id="omkNext" class="primary" type="button">別の6枚を見る ›</button></div>
       </div>
       <div id="wallMenu" class="menu center" role="dialog" aria-label="動く壁紙" hidden>
         <div class="mhead"><span>動く壁紙</span><button class="mclose" type="button" aria-label="とじる">✕</button></div>
@@ -375,7 +382,7 @@
         <input id="onePicFile" type="file" accept="image/*,.zip,application/zip" multiple hidden />
         <p id="cardMsg" class="msg" hidden></p>
         <div id="actionBar">
-          <button id="saveOpen" class="barbtn main" type="button" aria-haspopup="dialog" aria-controls="saveMenu"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7.500 10 12 14.500 16.500 10" /><path d="M4.500 16.500V20h15v-3.500" /></svg></span><span class="lb">保存</span></button>
+          <button id="saveOpen" class="barbtn main" type="button" aria-haspopup="dialog" aria-controls="saveMenu" aria-describedby="saveSummary"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7.500 10 12 14.500 16.500 10" /><path d="M4.500 16.500V20h15v-3.500" /></svg></span><span class="lb">保存</span><span id="saveState" aria-hidden="true"></span></button>
           <button id="restoreSavedLookBtn" class="stagebtn" type="button" hidden>↩ 保存した見え方に戻す</button>
           <button id="clearSettings" type="button" aria-haspopup="dialog" aria-controls="clearDialog" aria-label="設定をリセット" disabled><span>設定を</span>リセット</button>
           <button id="undoBtn" class="barbtn" type="button" disabled aria-label="ひとつ前にもどす"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 3.5 8.5 8 13" /><path d="M4 8.5h10a5.5 5.5 0 0 1 0 11H9" /></svg></span><span class="lb">もどす</span></button>
@@ -403,29 +410,53 @@
           <div id="secList" class="seclist" hidden></div>
           <section class="page" id="imagePage" aria-label="画像を選ぶ" data-page="image" hidden>
             <div class="sec startPane" data-sec="画像">
-              <div class="startChoices">
+              <div id="instantResult" hidden>
+                <div class="resultHead">
+                  <strong id="instantTitle" role="status"></strong>
+                  <button id="startAgain" type="button">作り方を選ぶ</button>
+                </div>
+                <p id="instantHint"></p>
+                <div class="resultActions">
+                  <button type="button" id="instantView">鑑賞する</button>
+                  <button type="button" id="instantCompare" aria-controls="omakase" aria-haspopup="dialog">6枚で比較</button>
+                  <button type="button" id="instantTitleEdit">文字を入れる</button>
+                </div>
+                <div class="instantLighting">
+                  <strong>明かりを試す</strong>
+                  <div id="instantLights" role="group" aria-label="仕上がりの明かり"></div>
+                </div>
+              </div>
+              <div id="startModes" class="startChoices" role="group" aria-label="作り方とコレクション">
+                <button id="startQuick" type="button" aria-label="かんたんホロ　画像を1枚選んで立体黒ホロを作る">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3 2 7l9 5 4-2M2 12l9 5 10-5M2 17l9 5 10-5M18 1q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"/></svg>
+                  <span>かんたんホロ<small>画像1枚で立体に</small></span>
+                </button>
                 <button id="startImage" type="button">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m4 17 5-5 3 3 4-5 5 6"/><circle cx="9" cy="8.5" r="1.4"/></svg>
-                  <span>画像を選ぶ<small>写真<span class="longNote">・イラスト</span></small></span>
+                  <span>こだわり制作<small>画像を選んで編集</small></span>
                 </button>
-                <button id="startFrames" type="button">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="15" height="15" rx="3"/><path d="M3 7v11a3 3 0 0 0 3 3h11M12 8l4 2.5-4 2.5z"/></svg>
-                  <span>動くシール<small>絵を2枚以上</small></span>
-                </button>
-                <button id="startPrompt" type="button" aria-label="AI用の文を作る（ChatGPT向け）" aria-haspopup="dialog" aria-controls="promptDialog">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v16l4-4h11a2 2 0 0 0 2-2v-3M7 8h4m-4 4h8M18 1q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"/></svg>
-                  <span>AI用の文<span class="promptVerb">を作る</span><small>ChatGPT向け</small></span>
+                <button id="startBinder" type="button" aria-controls="binder" aria-haspopup="dialog">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 3v18M2.5 8H5M2.5 16H5M14 7q0 3 3 3-3 0-3 3 0-3-3-3 3 0 3-3Z"/></svg>
+                  <span>コレクション<small>保存した作品</small></span>
                 </button>
               </div>
               <div class="starterHead">
-                <strong>見本で試す</strong>
-                <button type="button" id="allSamples" aria-controls="pickMenu" aria-haspopup="dialog">すべて見る ›</button>
+                <button id="startFrames" type="button" aria-label="動くシール　絵を2枚以上選ぶ" title="絵を2枚以上選ぶ">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="15" height="15" rx="3"/><path d="M3 7v11a3 3 0 0 0 3 3h11M12 8l4 2.5-4 2.5z"/></svg>
+                  <span>動くシール<small>2枚〜</small></span>
+                </button>
+                <button id="startPrompt" type="button" aria-label="AI用の文を作る（ChatGPT向け）" aria-haspopup="dialog" aria-controls="promptDialog">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v16l4-4h11a2 2 0 0 0 2-2v-3M7 8h4m-4 4h8M18 1q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"/></svg>
+                  <span>AI用の文<span class="promptVerb">を作る</span></span>
+                </button>
+                <button type="button" id="allSamples" aria-controls="pickMenu" aria-haspopup="dialog">見本一覧 ›</button>
               </div>
-              <div id="starterSamples" class="samples grid"></div>
+              <div id="starterSamples" class="samples grid" role="group" aria-label="見本で試す"></div>
             </div>
           </section>
           <section class="page" aria-label="素材と柄" data-page="kind">
             <div class="sec seckind" data-sec="素材">
+              <button id="useSampleLook" class="makeWithArt" type="button" hidden disabled><span>この加工で<wbr />自分の絵を使う</span></button>
               <button id="omakaseBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase"><span aria-hidden="true"></span> <span>おまかせ</span> <span>6 枚</span><small>この絵で、光り方の違う 6 枚から選ぶ</small></button>
               <button id="favOpen" type="button" aria-controls="favPage"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1z"/></svg><span>お気に入り</span></button>
               <h2>シールの素材</h2>
@@ -439,6 +470,7 @@
             </div>
             <div id="mkLookBox" class="sec drill" data-sec="光り方" hidden>
               <h2>光り方</h2>
+              <p id="mkLookHint" aria-live="polite" aria-atomic="true"></p>
               <div id="mkLook" class="chips pics"></div>
             </div>
             <div id="mkSplitBox" class="sec drill" data-sec="分け方" hidden>
@@ -587,6 +619,7 @@
                 <label for="frontRuby">ふりがな</label><input id="frontRuby" type="text" maxlength="20" enterkeyhint="done" placeholder="漢字の上に付きます" />
               </div>
               <p id="frontNameHint" class="msg">名前は 14 文字まで</p>
+              <button id="compareLooks" class="makeWithArt" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase" hidden><span><span class="compareIntro">この絵で仕上がりを</span>6枚見比べる</span></button>
             </div>
             <div class="sec" data-sec="文字の色">
               <h2>文字の色<span id="mkTitleColorName" class="pick"></span></h2>
