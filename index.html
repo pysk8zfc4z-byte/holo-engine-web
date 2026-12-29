@@ -62,9 +62,9 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-BG8MI4UD.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/renderer-Dtf7bxpp.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CJIY3HeF.css">
+    <script type="module" crossorigin src="./assets/index-CCSZ0iNG.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer--Qe5EKtv.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-CERgRAhH.css">
   </head>
   <body>
     <section id="gpuHelp" hidden aria-labelledby="gpuTitle">
@@ -133,7 +133,8 @@
             <span id="guideGesture">ドラッグで傾ける</span>
           </span>
         </div>
-        <button type="button" id="guidedWatch">
+        <button type="button" id="easySettings" aria-label="今の設定一覧" aria-controls="settingsSheet" aria-haspopup="dialog">一覧</button>
+        <button type="button" id="guidedWatch" aria-label="鑑賞">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
           鑑賞
         </button>
@@ -205,6 +206,16 @@
         </div>
       </section>
       <div id="menuBack" hidden></div>
+      <dialog id="settingsSheet" aria-labelledby="settingsHeading">
+        <header>
+          <h2 id="settingsHeading">今の設定</h2>
+          <button type="button" id="settingsUndo" aria-label="もどす" title="もどす" disabled></button>
+          <button type="button" id="settingsRedo" aria-label="やり直す" title="やり直す" disabled></button>
+          <button type="button" id="settingsClose" aria-label="閉じる" autofocus></button>
+        </header>
+        <div id="settingsRows"></div>
+        <div id="settingsStatus" role="status"></div>
+      </dialog>
       <dialog id="clearDialog" aria-labelledby="clearHeading" aria-describedby="clearNote">
         <h2 id="clearHeading">設定をリセットしますか？</h2>
         <p id="clearNote">元画像と入力した文字は残ります。位置・サイズ・形・文字色・裏面のデザインを初期値に戻し、素材をプリズムにして加工を外します。</p>
@@ -573,7 +584,6 @@
             <div id="mkSplitBox" class="sec drill" data-sec="分け方" hidden>
               <h2>色の分け方</h2>
               <div id="mkSplit" class="chips pics live"></div>
-              <p id="splitNote" class="msg" hidden>この光り方は、色が決まっています。光り方が「レインボー」「順に光る」「ぷっくり」「ラメ」の時に選べます</p>
             </div>
             <div id="mkAngleBox" class="sec drill" data-sec="部位の角度" hidden>
               <h2>部位の角度</h2>
@@ -606,8 +616,10 @@
               <div id="mkColor" class="swatches"></div>
             </div>
             <div id="mkShineBox" class="sec drill" data-sec="強さ" hidden>
-              <h2>光の強さ</h2>
-              <div id="mkShine" class="chips"></div>
+              <div class="pickRow levelChoices">
+                <span>光の強さ</span>
+                <div id="mkShine" class="chips picks" role="group" aria-label="光の強さ"></div>
+              </div>
             </div>
             <div id="studioBox" class="sec drill" data-sec="質感">
               <h2>素材の質感</h2>
@@ -718,11 +730,10 @@
               <p id="frontNameHint" class="msg">名前は 14 文字まで</p>
               <button id="compareLooks" class="makeWithArt" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase" hidden><span><span class="compareIntro">この絵で仕上がりを</span>6枚見比べる</span></button>
             </div>
-            <div class="sec" data-sec="文字の色">
+            <div class="sec" id="titleInkBox" data-sec="文字の色">
               <h2>文字の色<span id="mkTitleColorName" class="pick"></span></h2>
               <div id="mkTitleColor" class="swatches"></div>
-              <label class="switch" id="mkNameSweepBox" hidden><input id="mkNameSweep" type="checkbox" /><span>名前を1文字ずつ違う色で光らせる<small>橙・緑・水色・青の順に繰り返します</small></span></label>
-              <label class="switch" id="mkTitleSweepBox" hidden><input id="mkTitleSweep" type="checkbox" checked /><span>画像の題字を一文字ずつ光らせる<small>文字色が「おまかせ」なら4色が順に並びます</small></span></label>
+              <label class="switch" id="mkTitleSweepBox" hidden><input id="mkTitleSweep" type="checkbox" checked /><span>原画の題字も1文字ずつ</span></label>
               <p class="msg" id="titleColorHint">ホロは正面でこの色。金・銀一色は箔の色のまま</p>
             </div>
             <div class="sec" data-sec="形">
@@ -957,11 +968,12 @@
         </details>
         </details>
         </div>
-        <nav id="workSteps" aria-label="シール作りの4ステップ">
+        <nav id="workSteps" aria-label="シール作りの4ステップと設定一覧">
           <button type="button" id="onePicBtn" data-tab="image" aria-controls="imagePage" aria-label="ステップ1　画像を選ぶ"><span>1</span>画像</button>
           <button type="button" data-tab="name" aria-label="ステップ2　配置・サイズ・文字を調整"><span>2</span>配置・文字</button>
           <button type="button" data-tab="kind" aria-label="ステップ3　素材と柄を選ぶ"><span>3</span>素材</button>
           <button type="button" data-tab="effect" aria-label="ステップ4　加工を選ぶ"><span>4</span>加工</button>
+          <button type="button" id="activeSettings" aria-label="今の設定一覧" aria-controls="settingsSheet" aria-haspopup="dialog">一覧</button>
         </nav>
       </aside>
     </div>
