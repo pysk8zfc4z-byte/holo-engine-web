@@ -62,18 +62,23 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-CCSZ0iNG.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/renderer--Qe5EKtv.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CERgRAhH.css">
+    <script type="module" crossorigin src="./assets/index-BlbN63ja.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer-to7gJanC.js">
+    <link rel="modulepreload" crossorigin href="./assets/wallpaper-BGiB_U1X.js">
+    <link rel="modulepreload" crossorigin href="./assets/viewerdata-B5VXx3Xw.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-C3795sNQ.css">
   </head>
   <body>
+    <div id="gpuResuming" role="status" hidden>描画の準備をやり直しています…</div>
     <section id="gpuHelp" hidden aria-labelledby="gpuTitle">
       <div>
         <img src="./icon-192.png" alt="" width="60" height="60" loading="lazy">
         <h1 id="gpuTitle">シールを描画できません</h1>
         <p>描画には WebGL 2 が必要です。他のアプリやタブを閉じてから、もう一度お試しください。</p>
         <button id="gpuRetry" type="button">もう一度読み込む</button>
-        <p>このブラウザのバインダーとお気に入りは、ZIP に書き出して別の環境に移せます。下書きは含まれません。</p>
+        <p>この端末のコレクションとお気に入りを、別の環境で開ける ZIP に書き出せます。</p>
+        <label for="gpuIncludeDrafts"><input type="checkbox" id="gpuIncludeDrafts" checked>下書きも含める</label>
+        <p id="gpuScope">下書きの原画と編集中の設定も含まれます。</p>
         <button id="gpuBackup" type="button">バックアップを書き出す</button>
         <p role="status" id="gpuStatus"></p>
       </div>
@@ -89,7 +94,14 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
           ホーム
         </button>
-        <h1 class="guideEasy">お手軽設定</h1>
+        <div class="guideEasy easyHeading">
+          <h1>お手軽設定</h1>
+          <span id="easyState" role="status"></span>
+        </div>
+        <div class="guideEasy easyHistory">
+          <button type="button" id="easyUndo" aria-label="もどす" title="もどす" disabled></button>
+          <button type="button" id="easyRedo" aria-label="やり直す" title="やり直す" disabled></button>
+        </div>
         <button type="button" class="guideEasy" id="easySave" aria-haspopup="dialog" aria-controls="saveMenu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 7 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
           保存
@@ -101,7 +113,7 @@
         <canvas id="glowView"></canvas>
         <canvas id="alignView" hidden></canvas>
         <button id="srcOverlay" type="button" aria-label="元画像の表示を閉じる" hidden><canvas id="sourceCanvas"></canvas></button>
-        <!-- スマホの上の列 = 作品の操作: もどす・やり直す ／ 一言 ／ バインダー・保存。ボタンは 1 組だけで、placeControls が移す -->
+        <!-- スマホの上の列 = 作品の操作: もどす・やり直す ／ 一言 ／ コレクション・保存。ボタンは 1 組だけで、placeControls が移す -->
         <div id="topTools">
           <div id="previewTools">
             <div id="historyTools" role="group" aria-label="ホーム・もどす・やり直す">
@@ -126,13 +138,15 @@
         <button id="showPanel" type="button" hidden>編集へ</button>
       </main>
       <div class="guided" id="guideCaption">
-        <div>
+        <div id="guidePrompt">
           <strong id="heroLabel" aria-live="polite">黒ホロ・ノーマル</strong>
           <span class="dragGuide">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5-3 3 3 3M2 8h6m11-3 3 3-3 3m-3-3h6M9 21l-4-5a1.6 1.6 0 0 1 2.3-2.2l2.7 2.1V7a2 2 0 0 1 4 0v5l4 .9q2 .5 1.6 3L18 21"/></svg>
             <span id="guideGesture">ドラッグで傾ける</span>
           </span>
         </div>
+        <button type="button" id="easyMask" aria-haspopup="dialog" aria-controls="maskDialog" hidden>切り抜き</button>
+        <button type="button" id="easyPattern" aria-haspopup="dialog" aria-controls="patternDialog" hidden>背景の点を確認</button>
         <button type="button" id="easySettings" aria-label="今の設定一覧" aria-controls="settingsSheet" aria-haspopup="dialog">一覧</button>
         <button type="button" id="guidedWatch" aria-label="鑑賞">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
@@ -140,9 +154,14 @@
         </button>
       </div>
       <section class="guided" id="homeActions" aria-label="作り方を選ぶ">
+        <button type="button" id="homeResume" class="guideChoice" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5m-5 0a9 9 0 1 1 1.5 7M12 7v5l3 2"/></svg>
+          <span>続きを作る<small id="resumeNote"></small></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
         <button type="button" id="homeEasy" class="guideChoice">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.9 5.8 2.2 7.1 8 8-5.8.9-7.1 2.2-8 8-.9-5.8-2.2-7.1-8-8 5.8-.9 7.1-2.2 8-8ZM18 2v5m-2.5-2.5h5M20 16v5m-2.5-2.5h5"/></svg>
-          <span>お手軽設定<small>画像1枚から、名前や配置を調整</small></span>
+          <span><span id="homeEasyTitle">お手軽設定</span><small>画像1枚から、名前や配置を調整</small></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
         </button>
         <button type="button" id="homeAdvanced" class="guideChoice">
@@ -151,14 +170,14 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
         </button>
         <div class="homeLinks">
+          <button type="button" id="homeDrafts" aria-haspopup="dialog" aria-controls="draftShelf">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9M17.5 2.5a2.1 2.1 0 0 1 3 3l-9 9-4 1 1-4Z"/></svg>
+            下書き<span id="homeDraftCount" hidden></span>
+          </button>
           <button type="button" id="homeSamples" aria-haspopup="dialog" aria-controls="pickMenu" aria-expanded="false">
             <span id="sampleStack" aria-hidden="true"></span>
             サンプルを見る
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-          </button>
-          <button type="button" id="homeResume" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5m-5 0a9 9 0 1 1 1.5 7M12 7v5l3 2"/></svg>
-            続きから
           </button>
         </div>
       </section>
@@ -172,6 +191,9 @@
           </button>
           <button type="button" id="easyLayout" aria-controls="easyLayoutPanel" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M5 9l-3 3 3 3m14-6 3 3-3 3M12 2v20M9 5l3-3 3 3M9 19l3 3 3-3"/></svg>配置
+          </button>
+          <button type="button" id="easyBack" aria-controls="easyBackPanel" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-4-4m4 14H4l4 4"/></svg>裏面
           </button>
         </div>
         <div class="easyPanel" id="easyStockPanel">
@@ -190,15 +212,22 @@
           <p id="easyNameNote" hidden></p>
         </div>
         <div class="easyPanel" id="easyLayoutPanel" role="group" aria-labelledby="easyLayout" hidden>
+          <button type="button" id="easySubject" hidden>主役に合わせる</button>
           <button type="button" id="easyReset" aria-label="配置を戻す（絵の位置と大きさをおすすめに戻す）">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1.5 7"/></svg>配置を戻す
           </button>
+        </div>
+        <div class="easyPanel" id="easyBackPanel" role="group" aria-labelledby="easyBack" hidden>
+          <p id="storyStatus"></p>
+          <button type="button" id="easyStory" aria-haspopup="dialog">別の文案</button>
+          <button type="button" id="editBack">文字を編集</button>
         </div>
         <div class="easyButtons">
           <button type="button" id="easyImage">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 5"/></svg>
             画像を変更
           </button>
+          <button type="button" id="easyCompare" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase" disabled>6枚で比較</button>
           <button type="button" id="easyAdvanced">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
             こだわり設定
@@ -206,6 +235,59 @@
         </div>
       </section>
       <div id="menuBack" hidden></div>
+      <dialog id="patternDialog" aria-labelledby="patternHeading" aria-describedby="patternNote">
+        <header><h2 id="patternHeading">背景の柄を見比べる</h2><button type="button" id="patternClose" aria-label="閉じる" autofocus>✕</button></header>
+        <p id="patternNote">絵の周りに小さな点が残っています。離れた星や飾りも消えていないか確認してください。</p>
+        <div class="patternPair">
+          <figure><canvas id="patternBefore" aria-label="今の切り抜き" width="1" height="1"></canvas><figcaption>今のまま</figcaption></figure>
+          <figure><canvas id="patternAfter" aria-label="背景の柄を除いた切り抜き案" width="1" height="1"></canvas><figcaption>主役を残す案</figcaption></figure>
+        </div>
+        <div class="patternOptions">
+          <label><input type="checkbox" id="patternDiff">消える部分を色で表示</label>
+          <button type="button" id="patternReview" aria-haspopup="dialog" aria-controls="maskDialog">筆で調整</button>
+        </div>
+        <footer><button type="button" id="patternKeep">このまま使う</button><button type="button" id="patternApply">主役を残す</button></footer>
+      </dialog>
+      <dialog id="maskDialog" aria-labelledby="maskHeading" aria-describedby="maskNote">
+        <header>
+          <h2 id="maskHeading">切り抜き</h2>
+          <button type="button" id="maskUndo" disabled aria-label="切り抜きを1つもどす">もどす</button>
+          <button type="button" id="maskRedo" disabled aria-label="切り抜きをやり直す">やり直す</button>
+        </header>
+        <p id="maskNote">残したい部分を確認して、指やマウスでなぞって調整できます。</p>
+        <div class="maskStage">
+          <div class="maskArt"><canvas id="maskCanvas" aria-label="切り抜きのプレビュー"></canvas><span id="maskNib" hidden></span></div>
+        </div>
+        <div id="maskStatus" role="status"></div>
+        <div class="maskTools">
+          <button type="button" id="maskSubject" aria-pressed="false" autofocus>主役を探す</button>
+          <button type="button" id="maskErase" aria-pressed="true">消す</button>
+          <button type="button" id="maskKeep" aria-pressed="false">残す</button>
+        </div>
+        <label class="maskSize" for="maskSize">筆の太さ<input id="maskSize" type="range" min="1" max="30" step="1" value="7"><output id="maskWidth" for="maskSize">7</output></label>
+        <div class="maskRow">
+          <label><input type="checkbox" id="maskDim">背景も薄く表示</label>
+          <button type="button" id="maskClear">元の判定に戻す</button>
+        </div>
+        <footer>
+          <button type="button" id="maskCancel">キャンセル</button>
+          <button type="button" id="maskApply">切り抜きを適用</button>
+        </footer>
+      </dialog>
+      <dialog id="pairDialog" aria-labelledby="pairHeading" aria-describedby="pairInfo">
+        <header><h2 id="pairHeading">同じ光で見比べる</h2><button type="button" id="pairZoom" aria-pressed="false" aria-label="2枚を2倍に拡大">拡大</button><button type="button" id="pairBack" autofocus>6枚に戻る</button></header>
+        <div class="pairPlates">
+          <figure><canvas id="pairLeft" width="1" height="1" aria-label="候補A"></canvas><figcaption><strong></strong><small></small></figcaption></figure>
+          <figure><canvas id="pairRight" width="1" height="1" aria-label="候補B"></canvas><figcaption><strong></strong><small></small></figcaption></figure>
+        </div>
+        <p id="pairInfo" role="status">2枚を準備しています</p>
+        <div class="pairControls">
+          <div role="group" id="pairLights" aria-label="明かり"></div>
+          <div role="group" aria-label="傾ける向き"><button type="button" id="pairX">左右</button><button type="button" id="pairY">上下</button></div>
+        </div>
+        <div class="pairSlider"><button type="button" id="pairFind">光る角度へ</button><input id="pairAngle" aria-label="傾き" type="range" min="-6" max="6" step="1" value="0"><output id="pairDeg" for="pairAngle">0°</output><button type="button" id="pairReset">正面</button></div>
+        <footer><button type="button" id="pairUseA">Aを使う</button><button type="button" id="pairUseB">Bを使う</button></footer>
+      </dialog>
       <dialog id="settingsSheet" aria-labelledby="settingsHeading">
         <header>
           <h2 id="settingsHeading">今の設定</h2>
@@ -215,6 +297,122 @@
         </header>
         <div id="settingsRows"></div>
         <div id="settingsStatus" role="status"></div>
+        <button type="button" id="easyStandard" hidden>この素材を標準に戻す</button>
+        <button type="button" id="switchEasy" hidden>このままお手軽設定へ</button>
+      </dialog>
+      <dialog id="restorePick" aria-labelledby="restorePickTitle" aria-describedby="restoreInfo">
+        <header><h2 id="restorePickTitle">戻す作品を選ぶ</h2><span id="restoreTotal"></span></header>
+        <p id="restoreInfo">今ある作品はそのまま残ります。</p>
+        <p id="zipEstimate" hidden></p>
+        <input type="search" id="restoreQuery" aria-label="ZIPの作品を検索" placeholder="名前で検索" maxlength="96" hidden>
+        <div id="restoreTools">
+          <label><input type="checkbox" id="restoreToggle"><span>すべて選択</span></label>
+          <span id="restoreSelection" role="status"></span>
+        </div>
+        <div id="restoreOutside" role="status" hidden></div>
+        <div id="restoreList" role="group" aria-label="ZIPの内容"></div>
+        <div id="restoreFooter">
+          <button id="restoreCancel" type="button" autofocus>キャンセル</button>
+          <button id="restoreDo" type="button">選んで戻す</button>
+        </div>
+      </dialog>
+      <dialog id="draftShelf" aria-labelledby="draftHeading" aria-describedby="draftInfo">
+        <header>
+          <h2 id="draftHeading">下書き一覧</h2>
+          <span id="draftCount"></span>
+          <button type="button" id="draftClose" aria-label="閉じる" autofocus>✕</button>
+        </header>
+        <p id="draftInfo">開いて「保存」からコレクションに残せます。</p>
+        <input id="draftSearch" type="search" aria-label="下書きを名前で検索" placeholder="下書きを名前で検索" hidden>
+        <div id="draftUndoBar" class="undoRemoval" hidden>
+          <span id="draftRemoved" role="status"></span>
+          <button type="button" id="draftUndoDelete">元に戻す</button>
+        </div>
+        <p id="draftStatus" role="status" hidden></p>
+        <ul id="draftRows" aria-label="作りかけのシール"></ul>
+        <footer>
+          <span id="draftSize"></span>
+          <button type="button" id="draftTransfer">バックアップ・復元 <span aria-hidden="true">›</span></button>
+        </footer>
+      </dialog>
+      <dialog id="draftTools" aria-labelledby="draftToolsHeading">
+        <header><h2 id="draftToolsHeading">下書きの管理</h2><button id="draftToolsClose" type="button" aria-label="閉じる" autofocus>✕</button></header>
+        <div class="workIdentity">
+          <canvas id="draftToolsPic" width="144" height="144" aria-hidden="true"></canvas>
+          <div><strong id="draftToolsTitle"></strong><span id="draftToolsTime"></span></div>
+        </div>
+        <label for="draftLabel">一覧での名前</label>
+        <form id="draftRename">
+          <input id="draftLabel" type="text" maxlength="72" autocomplete="off">
+          <button id="draftApply" type="submit" disabled>変更</button>
+        </form>
+        <p>シールに印刷する文字は変わりません。</p>
+        <div class="workOptions">
+          <button id="draftCopy" type="button">複製</button>
+          <button id="draftZip" type="button">この1枚をZIPに</button>
+        </div>
+        <p id="draftNotice" role="status" hidden></p>
+        <button type="button" id="draftRemove" class="danger">この下書きを削除…</button>
+      </dialog>
+      <dialog id="draftConfirm" aria-labelledby="draftQuestion" aria-describedby="draftWarning">
+        <h2 id="draftQuestion">この下書きを削除しますか？</h2>
+        <p id="draftWarning"></p>
+        <form method="dialog">
+          <button value="cancel" autofocus>キャンセル</button>
+          <button value="discard" class="danger">下書きを削除</button>
+        </form>
+      </dialog>
+      <dialog id="pngDialog" aria-labelledby="pngHeading" aria-describedby="pngNote">
+        <header>
+          <h2 id="pngHeading">画像を保存</h2>
+          <span id="pngSize" role="status"></span>
+        </header>
+        <div id="pngWindow" tabindex="0" role="region" aria-label="書き出す画像のプレビュー"></div>
+        <div class="pngPicker" role="group" aria-label="画像の仕上げ">
+          <button type="button" id="pngNormal" data-mode="whole">標準</button>
+          <button type="button" id="mkPngFine" data-mode="fine">高精細</button>
+          <button type="button" id="pngCrop" data-mode="crop" hidden>拡大部分</button>
+        </div>
+        <div id="pngInspect">
+          <p id="pngNote" role="status"></p>
+          <button type="button" id="pngDetail" aria-pressed="false">等倍</button>
+        </div>
+        <div id="pngActions">
+          <button type="button" id="pngCancel" autofocus>キャンセル</button>
+          <button type="button" id="pngSave" disabled>PNGを保存</button>
+        </div>
+      </dialog>
+      <dialog id="storyDialog" aria-labelledby="storyHeading" aria-describedby="storyNote">
+        <header><h2 id="storyHeading">裏面の文案</h2><span id="storyCount" aria-live="polite"></span></header>
+        <canvas id="storyPreview" role="img"></canvas>
+        <p id="storyNote"></p>
+        <label id="storyKeepRow"><input id="storyKeep" type="checkbox" checked />手入力した文章を残す</label>
+        <form method="dialog">
+          <button value="cancel">キャンセル</button>
+          <button id="storyNext" type="button" autofocus>次の案</button>
+          <button value="apply" id="storyApply">この文案を使う</button>
+        </form>
+      </dialog>
+      <dialog id="leaveDraft" aria-labelledby="leaveTitle" aria-describedby="leaveNote">
+        <h2 id="leaveTitle">下書きに保存できていません</h2>
+        <p id="leaveNote"></p>
+        <form method="dialog">
+          <button type="button" id="leaveRescue">今の作品をZIPに保存</button>
+          <p id="leaveResult" role="status" hidden></p>
+          <button value="cancel" autofocus>キャンセル</button>
+          <button value="leave">切り替える</button>
+        </form>
+      </dialog>
+      <dialog id="replaceConfirm" aria-labelledby="replaceQuestion" aria-describedby="replaceInfo replaceChanges">
+        <h2 id="replaceQuestion">上書き保存しますか？</h2>
+        <p id="replaceInfo"></p>
+        <div id="replacePair" aria-label="表面を同じ明かりで比較" hidden></div>
+        <p id="replaceChanges" aria-live="polite"></p>
+        <form method="dialog">
+          <button value="copy" autofocus>元を残して別のシールで保存</button>
+          <button value="replace">上書き保存</button>
+          <button value="cancel">キャンセル</button>
+        </form>
       </dialog>
       <dialog id="clearDialog" aria-labelledby="clearHeading" aria-describedby="clearNote">
         <h2 id="clearHeading">設定をリセットしますか？</h2>
@@ -297,35 +495,35 @@
         <div id="storageAlert" role="alert" hidden>
           <p id="storageMessage"></p>
           <button id="rescueWork" type="button">この作品をバックアップ（ZIP）</button>
-          <small>保存できる環境の「バインダー」→「管理」→「バックアップから戻す」で編集を再開できます。</small>
+          <small>保存できる環境の「コレクション」→「管理」→「バックアップから戻す」で編集を再開できます。</small>
         </div>
         <div class="savelist">
-          <button id="onePicSave" class="primary" type="button" disabled><span id="onePicSaveLabel">バインダーに保存</span><small id="onePicSaveNote">この端末に残して、あとで編集</small></button>
+          <button id="onePicSave" class="primary" type="button" disabled><span id="onePicSaveLabel">コレクションに保存</span><small id="onePicSaveNote">この端末に残して、あとで編集</small></button>
           <button id="onePicCopy" type="button" hidden>別のシールで保存<small>元のシールも残る</small></button>
           <button id="onePicRegen" type="button" hidden>最新の方式で作り直す<small>保存すると別のシールになる（元はそのまま）</small></button>
+          <button id="restoreFromMenu" type="button" hidden>保存した見え方に戻す<small>元のシールを開いて見比べる</small></button>
         </div>
         <h2>画像や動画で見せる<span>鑑賞用</span></h2>
         <div class="savetwo saveExports">
-          <button id="mkPng" type="button">画像<small>今の光をPNGに</small></button>
-          <button id="mkVideo" type="button">動画<small>傾けた数秒間</small></button>
+          <button id="mkPng" type="button" aria-controls="pngDialog" aria-haspopup="dialog">画像<small>PNG・標準／高精細</small></button>
+          <button id="mkVideo" type="button">動画<small id="videoLength">傾ける動きを5秒間</small></button>
         </div>
         <button type="button" id="mkPngCrop" hidden>拡大している部分だけを PNG にする</button>
         <div class="exportPair saveExtras">
-          <button id="mkHtml" type="button">傾くページ<small>指で傾けられる</small></button>
+          <button id="mkHtml" type="button">傾くページ<small>指で操作・HTML</small></button>
           <button id="mkSheet" type="button">6つの角度<small>1 枚に並べる</small></button>
           <button id="mkWallpaper" type="button">動く壁紙<small>iPhone・Android</small></button>
         </div>
-        <h2>バックアップ<span>別の端末でも編集</span></h2>
+        <h2>バックアップ<span>別の端末でも編集できるZIP</span></h2>
         <p id="keepNote" class="msg" hidden></p>
         <div class="exportPair transfer">
-          <button id="oneBackup" type="button">この作品だけ</button>
-          <button id="manageBackups" type="button" aria-haspopup="dialog" aria-controls="binder">全作品・復元 <span aria-hidden="true">›</span></button>
+          <button id="oneBackup" type="button">この作品だけ<small>今の変更を含む</small></button>
+          <button id="manageBackups" type="button" aria-haspopup="dialog" aria-controls="binder">全作品・復元 <span aria-hidden="true">›</span><small>下書きも選べます</small></button>
         </div>
         <p id="backupStatus" role="status" hidden></p>
         <details id="saveMore" class="fold"><summary>くわしい人向けのデータ</summary>
           <div class="savelist">
-            <button id="mkPngFine" type="button">高精細 PNG<small>同じサイズで輪郭をなめらかに。通常より時間がかかります</small></button>
-            <button id="onePicZip" type="button" disabled>制作データの ZIP<small>card.json と画像の ZIP。バインダーへの復元には使えません</small></button>
+            <button id="onePicZip" type="button" disabled>制作データの ZIP<small>card.json と画像の ZIP。コレクションへの復元には使えません</small></button>
           </div>
         </details>
       </div>
@@ -336,6 +534,7 @@
           <p id="mkFrameNote" class="framenote" hidden></p>
           <p id="shopNote" class="framenote" hidden>高い所の明かりです。上へゆっくりなぞると、暗い地に色が浮かびます。</p>
           <label class="switch" id="rememberBox"><input id="rememberLight" type="checkbox" disabled /><span>この作品は、この明かりで開く<small id="rememberHint">オフの時は、素材に合う明かりで開きます</small></span></label>
+          <button type="button" id="materialLight" hidden>素材に合う明かりに戻す</button>
           <label class="switch"><input id="mkGlare" type="checkbox" checked /><span>明かりの映り込み<small>切ると、明かりの照り返しが消えます</small></span></label>
         </div>
         <div class="lsec" data-part="move">
@@ -353,7 +552,11 @@
         </div>
       </div>
       <div id="omakase" class="menu" role="dialog" aria-label="6枚見比べる" hidden>
-        <div class="mhead"><span>6枚見比べる</span><button id="omkMotion" type="button" aria-pressed="false" aria-controls="omkGrid">動かす</button><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <div class="mhead"><span>6枚見比べる</span><button id="omkPin" type="button" aria-pressed="false" aria-controls="omkPins omkGrid">2枚選ぶ</button><button id="omkMotion" type="button" aria-pressed="false" aria-controls="omkGrid">動かす</button><button class="mclose" type="button" aria-label="とじる">✕</button></div>
+        <div id="omkPins" hidden>
+          <button id="omkA" type="button" disabled>1枚目を選択</button><button id="omkB" type="button" disabled>2枚目を選択</button>
+          <button id="omkInspect" type="button" aria-haspopup="dialog" aria-controls="pairDialog" disabled>比較</button>
+        </div>
         <p id="omkNote" hidden>1コマ目で素材を比較しています。選ぶと全コマの動きを確認できます</p>
         <div id="omkGrid"></div>
         <div class="omkfoot"><button id="omkPrev" type="button">‹ 前の6枚</button><button id="omkNext" class="primary" type="button">別の6枚を見る ›</button></div>
@@ -435,22 +638,50 @@
           <button id="favDelete" class="danger" type="button">消す</button>
         </div>
       </div>
-      <div id="binder" role="dialog" aria-modal="true" aria-label="バインダー" hidden>
+      <div id="binder" role="dialog" aria-modal="true" aria-label="コレクション" hidden>
         <div class="bhead">
-          <span class="btitle">バインダー</span>
+          <span class="btitle">コレクション</span>
           <span id="binderCount"></span>
+          <button id="binderLevel" type="button" aria-label="光る角度を解除して正面に戻す" hidden>正面へ</button>
+          <button id="binderFind" type="button" hidden>光る角度へ</button>
           <div id="binderFeedback"></div>
           <button id="binderManage" class="bmanage" type="button" aria-pressed="false">管理</button>
           <button id="binderClose" class="bclose" type="button" aria-label="とじる">✕</button>
         </div>
         <div id="binderBook" class="bbook"></div>
         <div class="bfoot">
+          <button type="button" id="binderLamp" aria-haspopup="dialog" aria-controls="binderLighting" hidden>明かり</button>
           <button id="binderPrev" type="button" aria-label="前のページ">‹</button>
           <span id="binderPage" class="bpage-no" aria-live="polite"></span>
           <button id="binderNext" type="button" aria-label="次のページ">›</button>
+          <button type="button" id="binderLayout" hidden>見開き</button>
           <span id="binderHint"></span>
+          <button type="button" id="binderMake" hidden></button>
+        </div>
+        <dialog id="binderLighting" aria-labelledby="binderLightingTitle" aria-describedby="binderLightingNote">
+          <div><h2 id="binderLightingTitle">バインダーの明かり</h2>
+            <button type="button" id="binderLampClose" aria-label="明かりの選択を閉じる">✕</button>
+          </div>
+          <div id="binderLamps" role="group" aria-label="ページを照らす明かり"></div>
+          <p id="binderLightingNote">表のシールを同じ光で見比べます。保存した設定は変わりません。読み込み中や版がない作品には保存時の写真を使います。</p>
+        </dialog>
+        <dialog id="binderRead" aria-label="シールの裏面">
+          <div id="binderPaper" role="img"></div>
+          <div class="readerActions">
+            <button type="button" id="binderReadClose" autofocus>バインダーに戻る</button>
+            <button type="button" id="binderReadFront">表を開く</button>
+          </div>
+        </dialog>
+        <div id="savedUndoBar" class="undoRemoval" hidden>
+          <span id="savedRemoved" role="status"></span>
+          <button type="button" id="savedUndoDelete">元に戻す</button>
         </div>
         <div id="binderMgr" class="bmgr" hidden>
+          <section class="bmIndex" aria-label="バインダーの整理">
+            <div><strong id="bmInventory" aria-live="polite"></strong><span id="bmSamplesNote"></span></div>
+            <button type="button" id="bmSamples" hidden>見本を戻す</button>
+            <button type="button" id="bmReset" aria-haspopup="dialog" aria-controls="binderReset" disabled>リセット</button>
+          </section>
           <div id="bmTools" hidden>
             <input type="search" id="bmQuery" placeholder="名前・タイトルで検索" aria-label="シールを検索" maxlength="90" autocomplete="off">
             <div class="bmRow">
@@ -462,7 +693,7 @@
           <div id="mkGallery" class="gallery"></div>
           <button id="bmMore" type="button" hidden>もっと見る</button>
           <p id="bmNoResults" class="msg" hidden>一致するシールがありません。</p>
-          <p id="mkGalleryEmpty" class="msg">まだ&#8203;シールが&#8203;ありません。&#8203;シールを&#8203;作って&#8203;「保存」→&#8203;「バインダーに&#8203;保存」を&#8203;押すか、&#8203;バックアップから&#8203;戻せます。</p>
+          <p id="mkGalleryEmpty" class="msg">「保存」から作品を追加できます。以前の作品は下の「バックアップから戻す」で読み込めます。</p>
           <div id="bmActions" class="bmactions">
             <p id="bmSel" class="bmsel">えらんでいません</p>
             <div class="buttons">
@@ -471,18 +702,62 @@
             </div>
             <div class="buttons">
               <button id="bmRegen" type="button" disabled hidden>最新の方式で作り直す</button>
+              <button id="bmBackup" type="button" disabled>この1枚をZIPに</button>
               <button id="bmDelete" class="danger" type="button" disabled>消す</button>
             </div>
           </div>
-          <h2>まとめて</h2>
+          <div id="backupHeading">
+            <h2>まとめて</h2>
+            <button type="button" id="pickBackup" aria-haspopup="dialog" aria-controls="restorePick" disabled>容量を見て選ぶ</button>
+          </div>
           <p id="backupNote" class="msg" hidden></p>
+          <div id="transferScope">
+            <p id="transferSummary">保存した作品とお気に入り</p>
+            <label id="transferOption" hidden><input type="checkbox" id="includeDrafts" checked><span id="transferLabel">下書きも含める</span></label>
+            <p id="transferHint" role="status"></p>
+            <button type="button" id="transferRescue" hidden>編集中の作品をZIPに保存</button>
+            <p id="transferRescueResult" role="status" hidden></p>
+          </div>
           <div class="savelist">
-            <button id="backupBtn" type="button">全部をバックアップ<small>シールとお気に入りを 1 つの ZIP に</small></button>
-            <button id="restoreBtn" type="button">バックアップから戻す<small>今あるシールは消さずに足します</small></button>
+            <button id="backupBtn" type="button"><span id="backupLabel">全部をバックアップ</span><small id="backupContents">ひとつのZIPにまとめます</small></button>
+            <button id="restoreBtn" type="button" aria-haspopup="dialog" aria-controls="restorePick">バックアップから戻す<small>ZIPの中から選んで、上書きせずに追加</small></button>
           </div>
           <p id="restoreResult" class="msg" role="status" hidden></p>
+          <button type="button" id="restoreDrafts" hidden>復元した下書きを見る</button>
           <input id="restoreFile" type="file" accept=".zip,application/zip" hidden>
         </div>
+        <dialog id="binderReset" aria-labelledby="brTitle" aria-describedby="brIntro">
+          <header>
+            <h2 id="brTitle"></h2>
+            <button type="button" id="brCancel" autofocus>キャンセル</button>
+            <p id="brIntro" role="status"></p>
+          </header>
+          <div id="brOptions">
+            <button type="button" id="brPick">選んでリセット<small>対象のシールを1枚ずつ選びます</small></button>
+            <button type="button" id="brSamples">見本だけ外す<small>自分の作品はすべて残ります</small></button>
+            <button type="button" id="brAll">全リセット<small>バインダーを空にします</small></button>
+          </div>
+          <input id="brQuery" hidden type="search" placeholder="シール名で検索" aria-label="リセット候補を検索" maxlength="90" autocomplete="off">
+          <div id="brCards" hidden></div>
+          <p id="brNote"></p>
+          <footer id="brActions" hidden>
+            <button type="button" id="brBack">戻る</button>
+            <button type="button" id="brNext" disabled>対象を確認</button>
+            <button type="button" id="brConfirm" hidden>リセットする</button>
+          </footer>
+        </dialog>
+        <dialog id="eraseSaved" aria-labelledby="eraseTitle" aria-describedby="eraseNote">
+          <h2 id="eraseTitle">このシールを削除しますか？</h2>
+          <div class="workIdentity">
+            <img id="eraseThumb" alt="">
+            <div><strong id="eraseName"></strong><span id="eraseTime"></span></div>
+          </div>
+          <p id="eraseNote">下書きと書き出したファイルは残ります。管理を閉じるか、次のシールを削除するまでは元に戻せます。</p>
+          <form method="dialog">
+            <button value="cancel" autofocus>キャンセル</button>
+            <button value="erase" class="danger">この1枚を削除</button>
+          </form>
+        </dialog>
       </div>
       <!-- スマホのパネルの行き先の高さ（--rest・--raised）を読む目印。広げている途中でも、着いた時の高さが分かる -->
       <i id="restMark" aria-hidden="true"></i>
@@ -497,7 +772,7 @@
           <button id="redoBtn" class="barbtn" type="button" disabled aria-label="もどしたのをやり直す"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4 20.5 8.5 16 13" /><path d="M20 8.5H10a5.5 5.5 0 0 0 0 11h5" /></svg></span><span class="lb">やり直す</span></button>
           <button id="lightsBtn" class="barbtn" type="button" hidden aria-label="消灯する（電気を消す）"><span class="ic" aria-hidden="true">🌙</span><span class="lb">消灯</span></button>
           <button id="showOpen" class="barbtn" aria-label="鑑賞モードを開く" title="鑑賞モード" type="button"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 12C4 7.5 7.4 5 12 5s8 2.5 10.4 7C20 16.5 16.6 19 12 19S4 16.5 1.6 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></span><span class="lb">鑑賞</span></button>
-          <button id="binderOpen" class="barbtn" type="button" aria-label="バインダー（保存した作品の一覧）を開く"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500Z" /><path d="M12 6.500V20" /></svg></span><span class="lb">バインダー</span></button>
+          <button id="binderOpen" class="barbtn" type="button" aria-label="コレクション（保存した作品の一覧）を開く"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500Z" /><path d="M12 6.500V20" /></svg></span><span class="lb">コレクション</span></button>
         </div>
         <div id="quickRow">
           <button id="sheetToggle" type="button" aria-expanded="false" aria-controls="pages" aria-label="調整パネルを広げる"></button>
@@ -595,6 +870,12 @@
             </div>
             <div id="mkBackBox" class="sec drill" data-sec="背景">
               <h2>背景の模様</h2>
+              <div id="backDepthBox" hidden>
+                <label for="backDepth">背景の奥行き</label>
+                <input id="backDepth" type="range" step="0.05" title="右ほど深くなります。シールを左右に傾けて確認できます">
+                <output for="backDepth" id="backDepthValue"></output>
+                <button type="button" id="backDepthReset" aria-label="背景の奥行きを標準に戻す">標準</button>
+              </div>
               <div id="mkBack" class="chips pics"></div>
               <select id="onePicBack" hidden></select>
             </div>
@@ -706,6 +987,7 @@
           </section>
 
           <section class="page" aria-label="配置・サイズ・文字" data-page="name" hidden>
+            <button id="mkPattern" type="button" aria-haspopup="dialog" aria-controls="patternDialog" hidden>背景の点を確認して切り抜きを比較</button>
             <div class="sec secfit" data-sec="位置・サイズ"><details id="fitBox" class="fold" open><summary>位置・サイズ<span class="val" id="sumFit"></span></summary>
               <div class="fit">
                 <label for="mkZoom">絵の大きさ<output id="mkZoomOut">100%</output></label>
@@ -716,6 +998,7 @@
                 <input id="mkPosY" type="range" min="-50" max="50" step="1" value="0" />
               </div>
               <div class="buttons fitActions">
+                <button id="mkMask" type="button" aria-haspopup="dialog" aria-controls="maskDialog">切り抜き</button>
                 <button id="mkFitCenter" type="button" aria-label="大きさを保って絵を中央に配置">中央に配置</button>
                 <button id="mkFitReset" type="button" aria-label="位置とサイズをリセット">配置をリセット</button>
               </div>
@@ -757,7 +1040,10 @@
               <div id="uraBox" class="uraform" hidden>
                 <label class="wide" id="uraNameLabel" for="uraName">裏の名前</label>
                 <input id="uraName" class="wide" type="text" enterkeyhint="done" />
-                <label class="wide" for="uraText">説明文</label>
+                <div id="storyRow" class="wide">
+                  <label for="uraText">説明文</label>
+                  <button type="button" id="suggestStory" aria-haspopup="dialog">別の文案を見る</button>
+                </div>
                 <textarea id="uraText" class="wide" rows="3" placeholder="どんなキャラかを 2〜3 行で"></textarea>
                 <label class="wide" for="uraFoot">最後の一言</label>
                 <input id="uraFoot" class="wide" type="text" enterkeyhint="done" />
