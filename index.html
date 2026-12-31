@@ -62,11 +62,11 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-BlbN63ja.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/renderer-to7gJanC.js">
+    <script type="module" crossorigin src="./assets/index-DCmT-6rY.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer-B24K_3b5.js">
     <link rel="modulepreload" crossorigin href="./assets/wallpaper-BGiB_U1X.js">
     <link rel="modulepreload" crossorigin href="./assets/viewerdata-B5VXx3Xw.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-C3795sNQ.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-7ZZCGL8N.css">
   </head>
   <body>
     <div id="gpuResuming" role="status" hidden>描画の準備をやり直しています…</div>
@@ -642,15 +642,12 @@
         <div class="bhead">
           <span class="btitle">コレクション</span>
           <span id="binderCount"></span>
-          <button id="binderLevel" type="button" aria-label="光る角度を解除して正面に戻す" hidden>正面へ</button>
-          <button id="binderFind" type="button" hidden>光る角度へ</button>
           <div id="binderFeedback"></div>
           <button id="binderManage" class="bmanage" type="button" aria-pressed="false">管理</button>
           <button id="binderClose" class="bclose" type="button" aria-label="とじる">✕</button>
         </div>
         <div id="binderBook" class="bbook"></div>
         <div class="bfoot">
-          <button type="button" id="binderLamp" aria-haspopup="dialog" aria-controls="binderLighting" hidden>明かり</button>
           <button id="binderPrev" type="button" aria-label="前のページ">‹</button>
           <span id="binderPage" class="bpage-no" aria-live="polite"></span>
           <button id="binderNext" type="button" aria-label="次のページ">›</button>
@@ -658,13 +655,6 @@
           <span id="binderHint"></span>
           <button type="button" id="binderMake" hidden></button>
         </div>
-        <dialog id="binderLighting" aria-labelledby="binderLightingTitle" aria-describedby="binderLightingNote">
-          <div><h2 id="binderLightingTitle">バインダーの明かり</h2>
-            <button type="button" id="binderLampClose" aria-label="明かりの選択を閉じる">✕</button>
-          </div>
-          <div id="binderLamps" role="group" aria-label="ページを照らす明かり"></div>
-          <p id="binderLightingNote">表のシールを同じ光で見比べます。保存した設定は変わりません。読み込み中や版がない作品には保存時の写真を使います。</p>
-        </dialog>
         <dialog id="binderRead" aria-label="シールの裏面">
           <div id="binderPaper" role="img"></div>
           <div class="readerActions">
