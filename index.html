@@ -62,10 +62,11 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-DCmT-6rY.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/renderer-B24K_3b5.js">
-    <link rel="modulepreload" crossorigin href="./assets/wallpaper-BGiB_U1X.js">
-    <link rel="modulepreload" crossorigin href="./assets/viewerdata-B5VXx3Xw.js">
+    <script type="module" crossorigin src="./assets/index-B6zDJHQj.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer-Vwfcc-AP.js">
+    <link rel="modulepreload" crossorigin href="./assets/zip-BzViBHgh.js">
+    <link rel="modulepreload" crossorigin href="./assets/wallpaper-DOOzuEuB.js">
+    <link rel="modulepreload" crossorigin href="./assets/viewerdata-Co11c3h2.js">
     <link rel="stylesheet" crossorigin href="./assets/index-7ZZCGL8N.css">
   </head>
   <body>
@@ -139,7 +140,7 @@
       </main>
       <div class="guided" id="guideCaption">
         <div id="guidePrompt">
-          <strong id="heroLabel" aria-live="polite">黒ホロ・ノーマル</strong>
+          <strong id="heroLabel" aria-live="polite">黒ホロ・レインボー</strong>
           <span class="dragGuide">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5-3 3 3 3M2 8h6m11-3 3 3-3 3m-3-3h6M9 21l-4-5a1.6 1.6 0 0 1 2.3-2.2l2.7 2.1V7a2 2 0 0 1 4 0v5l4 .9q2 .5 1.6 3L18 21"/></svg>
             <span id="guideGesture">ドラッグで傾ける</span>
@@ -658,7 +659,7 @@
         <dialog id="binderRead" aria-label="シールの裏面">
           <div id="binderPaper" role="img"></div>
           <div class="readerActions">
-            <button type="button" id="binderReadClose" autofocus>バインダーに戻る</button>
+            <button type="button" id="binderReadClose" autofocus>コレクションに戻る</button>
             <button type="button" id="binderReadFront">表を開く</button>
           </div>
         </dialog>
@@ -667,7 +668,7 @@
           <button type="button" id="savedUndoDelete">元に戻す</button>
         </div>
         <div id="binderMgr" class="bmgr" hidden>
-          <section class="bmIndex" aria-label="バインダーの整理">
+          <section class="bmIndex" aria-label="コレクションの整理">
             <div><strong id="bmInventory" aria-live="polite"></strong><span id="bmSamplesNote"></span></div>
             <button type="button" id="bmSamples" hidden>見本を戻す</button>
             <button type="button" id="bmReset" aria-haspopup="dialog" aria-controls="binderReset" disabled>リセット</button>
@@ -701,6 +702,7 @@
             <button type="button" id="pickBackup" aria-haspopup="dialog" aria-controls="restorePick" disabled>容量を見て選ぶ</button>
           </div>
           <p id="backupNote" class="msg" hidden></p>
+          <p class="msg">シールの保存先は、開いたページやアプリごとに別です。ほかへ移す時は ZIP を使います。</p>
           <div id="transferScope">
             <p id="transferSummary">保存した作品とお気に入り</p>
             <label id="transferOption" hidden><input type="checkbox" id="includeDrafts" checked><span id="transferLabel">下書きも含める</span></label>
@@ -725,7 +727,7 @@
           <div id="brOptions">
             <button type="button" id="brPick">選んでリセット<small>対象のシールを1枚ずつ選びます</small></button>
             <button type="button" id="brSamples">見本だけ外す<small>自分の作品はすべて残ります</small></button>
-            <button type="button" id="brAll">全リセット<small>バインダーを空にします</small></button>
+            <button type="button" id="brAll">全リセット<small>コレクションを空にします</small></button>
           </div>
           <input id="brQuery" hidden type="search" placeholder="シール名で検索" aria-label="リセット候補を検索" maxlength="90" autocomplete="off">
           <div id="brCards" hidden></div>
