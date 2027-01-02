@@ -84,12 +84,12 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-D0dnQP8D.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/renderer-BlOwvDtO.js">
+    <script type="module" crossorigin src="./assets/index-DWxGibX4.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer-CoggYYs1.js">
     <link rel="modulepreload" crossorigin href="./assets/zip-BzViBHgh.js">
     <link rel="modulepreload" crossorigin href="./assets/wallpaper-DyOIQlbG.js">
     <link rel="modulepreload" crossorigin href="./assets/viewerdata-9ROZfKrv.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CeNuXoQ9.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-C4Y1iaST.css">
   </head>
   <body>
     <div id="gpuResuming" role="status" hidden>描画の準備をやり直しています…</div>
@@ -266,6 +266,10 @@
         </div>
       </details>
       <section class="guided" id="easyActions" aria-label="シールを編集">
+        <div id="firstLooks" hidden>
+          <strong id="firstLooksTitle">素材を選ぶ</strong>
+          <span id="firstLooksNote" aria-live="polite"></span>
+        </div>
         <div id="easyTools" role="group" aria-label="調整する項目">
           <button type="button" id="stockHeading" aria-controls="easyStockPanel" aria-pressed="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>素材
@@ -310,6 +314,10 @@
           <button type="button" id="easyImage">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 5"/></svg>
             画像を変更
+          </button>
+          <button type="button" id="moreEdits" aria-controls="easyTools" hidden>
+            もっと編集
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
           </button>
           <button type="button" id="easyCompare" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase" disabled>6枚で比較</button>
           <button type="button" id="easyAdvanced">
