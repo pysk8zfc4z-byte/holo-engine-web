@@ -6,18 +6,20 @@
     <title>KiraMorph（キラモルフ）— ホロシールをつくる</title>
     <meta name="description" content="あなたの絵や写真が、傾けるとキラキラ光るシールになります。画像 1 枚から作れて、無料・登録なし。画像は端末の中だけで使います。" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="KiraMorph" />
-    <meta property="og:title" content="写真やイラストを、光るシールに。｜KiraMorph" />
+    <meta property="og:site_name" content="キラモルフ（KiraMorph）" />
+    <meta property="og:title" content="キラモルフ（KiraMorph）｜写真やイラストを、光るシールに。" />
     <meta property="og:description" content="画像1枚で黒ホロ・金ホロ・プリズムを見比べて、傾けて遊べます。無料・登録なし。" />
     <!-- リンクの絵は、どちらの公開先でも GitHub Pages の 1 枚を使う（相対の URL では読まれない） -->
-    <meta property="og:image" content="https://pysk8zfc4z-byte.github.io/holo-engine-web/og-20-6.jpg" />
+    <meta property="og:image" content="https://pysk8zfc4z-byte.github.io/holo-engine-web/og-20-6-1.jpg" />
+    <meta property="og:image:alt" content="キラモルフ（KiraMorph）で作った王さま、紅炎レオン、白雷天狐の光るシール" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="写真やイラストを、光るシールに。｜KiraMorph" />
+    <meta name="twitter:title" content="キラモルフ（KiraMorph）｜写真やイラストを、光るシールに。" />
     <meta name="twitter:description" content="画像1枚で黒ホロ・金ホロ・プリズムを見比べて、傾けて遊べます。無料・登録なし。" />
-    <meta name="twitter:image" content="https://pysk8zfc4z-byte.github.io/holo-engine-web/og-20-6.jpg" />
+    <meta name="twitter:image" content="https://pysk8zfc4z-byte.github.io/holo-engine-web/og-20-6-1.jpg" />
+    <meta name="twitter:image:alt" content="キラモルフ（KiraMorph）で作った王さま、紅炎レオン、白雷天狐の光るシール" />
     <meta name="theme-color" content="#16131f" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -87,12 +89,12 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-BzhIpNFR.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/renderer-CoggYYs1.js">
+    <script type="module" crossorigin src="./assets/index-fkdRYtld.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer-Cuf1KTrq.js">
     <link rel="modulepreload" crossorigin href="./assets/zip-BzViBHgh.js">
     <link rel="modulepreload" crossorigin href="./assets/wallpaper-DyOIQlbG.js">
     <link rel="modulepreload" crossorigin href="./assets/viewerdata-9ROZfKrv.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DOz5kbnW.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CIxt945o.css">
   </head>
   <body>
     <div id="gpuResuming" role="status" hidden>描画の準備をやり直しています…</div>
@@ -326,6 +328,7 @@
             もっと編集
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
           </button>
+          <button type="button" id="compareThree" aria-controls="easyStocks" hidden>3素材比較</button>
           <button type="button" id="easyCompare" aria-haspopup="dialog" aria-expanded="false" aria-controls="omakase" disabled>6枚で比較</button>
           <button type="button" id="easyAdvanced">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
@@ -607,7 +610,7 @@
           <small>「コレクション」→「管理」→「バックアップから戻す」で続きを作れます。</small>
         </div>
         <div class="savelist">
-          <button id="onePicSave" class="primary" type="button" disabled><span id="onePicSaveLabel">コレクションに保存</span><small id="onePicSaveNote">この端末に残して、あとで編集</small></button>
+          <button id="onePicSave" class="primary" type="button" disabled><span id="onePicSaveLabel">コレクションに保存</span><small id="onePicSaveNote">このブラウザのこのサイトのみ</small></button>
           <button id="onePicCopy" type="button" hidden>別のシールで保存<small>元のシールも残る</small></button>
           <button id="onePicRegen" type="button" hidden>最新の方式で作り直す<small>元のシールは残ります</small></button>
           <button id="restoreFromMenu" type="button" hidden>保存した見え方に戻す<small>元のシールを開いて見比べる</small></button>
@@ -623,7 +626,8 @@
           <button id="mkSheet" type="button">6つの角度<small>1 枚に並べる</small></button>
           <button id="mkWallpaper" type="button">動く壁紙<small>iPhone・Android</small></button>
         </div>
-        <h2>バックアップ<span>別の端末でも編集できるZIP</span></h2>
+        <h2>バックアップ<span>別のサイトや端末へはZIPで移行</span></h2>
+        <p id="storeScope" class="msg" hidden></p>
         <p id="keepNote" class="msg" hidden></p>
         <div class="exportPair transfer">
           <button id="oneBackup" type="button">この作品だけ<small>今の変更を含む</small></button>
@@ -810,7 +814,7 @@
             <button type="button" id="pickBackup" aria-haspopup="dialog" aria-controls="restorePick" disabled>容量を見て選ぶ</button>
           </div>
           <p id="backupNote" class="msg" hidden></p>
-          <p class="msg">ほかの端末やブラウザへは、ZIP で移せます。</p>
+          <p class="msg">サイト・ブラウザ・端末を替えるときは、ZIPで移せます。</p>
           <div id="transferScope">
             <p id="transferSummary">保存した作品とお気に入り</p>
             <label id="transferOption" hidden><input type="checkbox" id="includeDrafts" checked><span id="transferLabel">下書きも含める</span></label>
@@ -938,7 +942,7 @@
               <div id="stockGroups" class="stockGroups" role="group" aria-label="素材の分類"></div>
               <div id="mkKind" class="chips pics"></div>
             </div>
-            <!-- 素材の中身（柄・光り方・彫り・色）。スマホ: 上の札で切り替える（src/main.ts の TAB_NAME）。パソコン: 素材のすぐ下に並ぶ -->
+            <!-- 素材の中身（柄・光り方・彫り・色）。使える項目だけ上のタブに並べる。 -->
             <div id="mkPrismBox" class="sec drill" data-sec="柄">
               <h2>プリズムの柄</h2>
               <div id="mkPrism" class="chips pics"></div>
