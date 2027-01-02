@@ -84,12 +84,12 @@
         window.kiraBooted = function () { done = true; mark(0); var m = document.getElementById('bootMsg'); if (m) m.remove(); };
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-CaThkwXU.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/renderer-BUYBAgE3.js">
+    <script type="module" crossorigin src="./assets/index-D0dnQP8D.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/renderer-BlOwvDtO.js">
     <link rel="modulepreload" crossorigin href="./assets/zip-BzViBHgh.js">
-    <link rel="modulepreload" crossorigin href="./assets/wallpaper-DOOzuEuB.js">
+    <link rel="modulepreload" crossorigin href="./assets/wallpaper-DyOIQlbG.js">
     <link rel="modulepreload" crossorigin href="./assets/viewerdata-9ROZfKrv.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DdVNc6to.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CeNuXoQ9.css">
   </head>
   <body>
     <div id="gpuResuming" role="status" hidden>描画の準備をやり直しています…</div>
@@ -107,12 +107,11 @@
       </div>
     </section>
     <div id="app">
-      <!-- ホーム（src/homeShow.ts）: 題字 → シール（下の #stage）→ 入口 → 光のしくみ。ホームだけ、縦に流れる -->
+      <!-- ホーム（src/homeShow.ts）: 題字 → シール → 作成と鑑賞。光の解説・見本帳は開いた時だけ表示 -->
       <header id="homeTop" class="homeOnly">
         <h1 id="homeLogo" aria-label="KiraMorph（キラモルフ）"><canvas id="homeSpill" width="106" height="31" aria-hidden="true"></canvas><canvas id="homeMark" aria-hidden="true"></canvas><span id="homeRuby" aria-hidden="true" translate="no">キラモルフ</span></h1>
         <button type="button" id="homeSettings" data-open="appSettings" aria-haspopup="dialog" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.8 1.2v.1a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.9l.1-.1A1.7 1.7 0 0 0 3 14h-.1a2 2 0 1 1 0-4H3a1.7 1.7 0 0 0 1.2-2.9L4.100 7a2 2 0 1 1 2.900-2.800l.1.1A1.700 1.700 0 0 0 10 3v-.1a2 2 0 1 1 4 0V3a1.700 1.700 0 0 0 2.900 1.200l.1-.1a2 2 0 1 1 2.800 2.900l-.1.1A1.700 1.700 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.700 1.700 0 0 0-1.600 1Z"/></svg></button>
-        <p id="homeLead">絵が、傾けると光るシールに。</p>
-        <div id="homeNmBar" aria-hidden="true"><span>題字の星の色</span><i><b id="homeNmPin"></b></i><span id="homeNm"></span></div>
+        <p id="homeLead">写真やイラストを、光るシールに。</p>
       </header>
       <header class="guided" id="guideTop">
         <button type="button" class="guideEasy" id="easyHome">
@@ -151,7 +150,6 @@
         <div id="stageTools">
           <div id="lightTools" role="group" aria-label="明かりと鑑賞"></div>
         </div>
-        <div id="homeMarks" aria-hidden="true"><i></i><i></i><i></i><i></i><span id="homeWhat"></span><span id="homeHow"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg><span></span></span></div>
         <p id="hint"></p>
         <button id="faceFront" type="button" hidden>正面へ</button>
         <div id="restoreDrawing" hidden>
@@ -179,77 +177,94 @@
           鑑賞
         </button>
       </div>
+      <div id="homeCaption" class="homeOnly">
+        <span id="homeWhat"></span>
+        <span id="homeHow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg><span></span></span>
+      </div>
       <section class="homeOnly" id="homeActions" aria-label="作る・見る">
-        <button type="button" id="homeResume" class="homeMain" hidden>
-          <canvas class="foilBand" width="1" height="1" aria-hidden="true"></canvas>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5m-5 0a9 9 0 1 1 1.5 7M12 7v5l3 2"/></svg>
-          <span>続きを作る<small id="resumeNote"></small></span>
-          <svg class="next" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-        </button>
         <button type="button" id="homeEasy" class="homeMain">
           <canvas class="foilBand" width="1" height="1" aria-hidden="true"></canvas>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.6"/></svg>
-          <span><span id="homeEasyTitle">画像を選んで作る</span><small>お手軽設定・写真もイラストもOK</small></span>
-          <svg class="next" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M3 17l5-5 5 5 3-3 5 5M18 2v7m-3.5-3.5h7"/><circle cx="9" cy="8.5" r="1.25"/></svg>
+          <span id="homeEasyTitle">画像を選んで作る</span>
         </button>
-        <button type="button" id="homeAdvanced" class="homeLine">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
-          <span id="homeAdvancedTitle">こだわり設定</span><small>光り方や文字を細かく調整</small>
-          <svg class="next" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-        </button>
-        <nav id="homeDoors" aria-label="見る・しまう">
-          <button type="button" id="homeSamples" aria-haspopup="dialog" aria-controls="pickMenu" aria-expanded="false"><span class="pic" id="sampleStack" aria-hidden="true"></span>サンプル</button>
-          <button type="button" id="guidedBinder" aria-haspopup="dialog" aria-controls="binder"><span class="pic picBinder" aria-hidden="true"></span>コレクション</button>
-          <button type="button" id="homeWatch"><span class="pic picDesk" aria-hidden="true"><img src="./samples/room/king.webp" alt="" loading="lazy"></span>鑑賞</button>
-          <button type="button" id="homeDrafts" aria-haspopup="dialog" aria-controls="draftShelf"><span class="pic picDraft" aria-hidden="true"></span>下書き<span id="homeDraftCount" hidden></span></button>
-        </nav>
-        <p id="homePrivacy">無料・登録なし。画像は端末の外へ送りません</p>
-      </section>
-      <section class="homeOnly" id="homeMore" aria-label="光のしくみ">
-        <p class="homeCut">光のしくみ</p>
-        <section>
-          <h2>虹の色は、溝と角度で決まる</h2>
-          <canvas id="homeWave" role="img" aria-label="明かりがシールの細かい溝で虹に分かれ、そのうちの 1 色だけが目に届く図"></canvas>
-          <dl id="homeSum">
-            <div><dt>溝の間隔</dt><dd>0.76<small>µm</small></dd></div><i aria-hidden="true">×</i>
-            <div><dt>角度（sin）</dt><dd id="homeAngle">0.71</dd></div><i aria-hidden="true">＝</i>
-            <div><dt>見える色</dt><dd><span id="homeColor">緑</span><small id="homeColorNm">540nm</small></dd></div>
-          </dl>
-          <label class="homeTilt">傾き<input type="range" min="-12" max="6" step="0.5" value="0"><output aria-live="off"></output></label>
-          <p>動画ではなく、点ごとに計算して描いています。</p>
-        </section>
-        <section>
-          <h2>明かりを替えると、別の顔</h2>
-          <p>同じシールを、6 つの明かりで。</p>
-          <div id="homeLamps"></div>
-          <label class="homeTilt">傾き<input type="range" min="-12" max="6" step="0.5" value="0"><output aria-live="off"></output></label>
-        </section>
-        <section>
-          <h2>1 枚の中に、手前と奥</h2>
-          <p>傾けると、層ごとにずれて見えます。</p>
-          <div id="homeDeep" aria-hidden="true"><div id="homeStack">
-            <div class="far" data-art="ui/prism-square.webp"><span>奥・プリズム</span></div>
-            <div class="mid"><i data-art="ui/home-figure.webp"></i><span>絵</span></div>
-            <div class="front"><svg viewBox="0 0 158 158" translate="no"><text x="21" y="42" transform="rotate(-7 40 30)">王</text><text x="60" y="37">さ</text><text x="98" y="42" transform="rotate(7 118 30)">ま</text></svg><span>手前・名前</span></div>
-          </div></div>
-        </section>
-        <section id="homeStocks">
-          <h2>素材の見本帳</h2>
-          <p id="homeCounts"></p>
-          <div id="homeFan" aria-hidden="true"></div>
-          <p>押すと、その素材で作れます。</p>
-          <div id="homeRail"></div>
-        </section>
-        <section id="homeEnd">
-          <button type="button" id="homeStart" class="homeMain">
-            <canvas class="foilBand" width="1" height="1" aria-hidden="true"></canvas>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.6"/></svg>
-            <span>画像を選んで作る<small>無料・登録なし</small></span>
-            <svg class="next" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        <div class="homeEditLinks">
+          <button type="button" id="homeResume" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5m-5 0a9 9 0 1 1 1.5 7M12 7v5l3 2"/></svg>
+            <span>続きを作る<small id="resumeNote" translate="no"></small></span>
           </button>
-          <p>机に貼る AR、動く壁紙、動画の書き出しも。</p>
-        </section>
+          <button type="button" id="homeAdvanced">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+            <span id="homeAdvancedTitle">こだわり設定</span>
+          </button>
+        </div>
+        <nav id="homeDoors" aria-label="見る・しまう">
+          <button type="button" id="homeSamples" aria-haspopup="dialog" aria-controls="pickMenu" aria-expanded="false">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="8" y="4" width="16" height="18" rx="3"/><path d="M5 7.5l-2 14a2 2 0 0 0 2 2.4l12.5 1.6M16 8q.7 4.3 5 5-4.3.7-5 5-.7-4.3-5-5 4.3-.7 5-5Z"/></svg>
+            サンプル
+          </button>
+          <button type="button" id="guidedBinder" aria-haspopup="dialog" aria-controls="binder">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5.5" y="3.5" width="18" height="21" rx="2.4"/><path d="M10 4v20M3.5 8h4M3.5 14h4M3.5 20h4M14 9h5.5M14 13h3.5"/></svg>
+            コレクション
+          </button>
+          <button type="button" id="homeWatch">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 14Q14-3 26 14 14 31 2 14Z"/><circle cx="14" cy="14" r="4"/></svg>
+            鑑賞
+          </button>
+          <button type="button" id="homeDrafts" aria-haspopup="dialog" aria-controls="draftShelf">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M13.5 5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-8M21 3.5a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4L14 17.3l-5 1.5 1.5-5zM18.5 6l3.4 3.4"/></svg>
+            下書き<span id="homeDraftCount" hidden></span>
+          </button>
+        </nav>
+        <p id="homePrivacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>画像は端末内で処理します</p>
       </section>
+      <details class="homeOnly" id="homeGuide">
+        <summary>光のしくみと素材見本<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div id="homeMore">
+          <section>
+            <h2>虹の色は、溝と角度で決まる</h2>
+            <div id="homeNmBar" aria-hidden="true"><span>ロゴの星の色</span><i><b id="homeNmPin"></b></i><span id="homeNm"></span></div>
+            <canvas id="homeWave" role="img" aria-label="明かりがシールの細かい溝で虹に分かれ、そのうちの 1 色だけが目に届く図"></canvas>
+            <dl id="homeSum">
+              <div><dt>溝の間隔</dt><dd>0.76<small>µm</small></dd></div><i aria-hidden="true">×</i>
+              <div><dt>角度（sin）</dt><dd id="homeAngle">0.71</dd></div><i aria-hidden="true">＝</i>
+              <div><dt>見える色</dt><dd><span id="homeColor">緑</span><small id="homeColorNm">540nm</small></dd></div>
+            </dl>
+            <label class="homeTilt">傾き<input type="range" min="-12" max="6" step="0.5" value="0"><output aria-live="off"></output></label>
+            <p>傾きに合わせて、画面の一点ずつに届く色を計算しています。</p>
+          </section>
+          <section>
+            <h2>明かりを替えると、別の顔</h2>
+            <p>同じシールを、6 つの明かりで。</p>
+            <div id="homeLamps"></div>
+            <label class="homeTilt">傾き<input type="range" min="-12" max="6" step="0.5" value="0"><output aria-live="off"></output></label>
+          </section>
+          <section>
+            <h2>1 枚の中に、手前と奥</h2>
+            <p>傾けると、層ごとにずれて見えます。</p>
+            <div id="homeDeep" aria-hidden="true"><div id="homeStack">
+              <div class="far" data-art="ui/prism-square.webp"><span>奥・プリズム</span></div>
+              <div class="mid"><i data-art="ui/home-figure.webp"></i><span>絵</span></div>
+              <div class="front"><svg viewBox="0 0 158 158" translate="no"><text x="21" y="42" transform="rotate(-7 40 30)">王</text><text x="60" y="37">さ</text><text x="98" y="42" transform="rotate(7 118 30)">ま</text></svg><span>手前・名前</span></div>
+            </div></div>
+          </section>
+          <section id="homeStocks">
+            <h2>素材の見本帳</h2>
+            <p id="homeCounts"></p>
+            <div id="homeFan" aria-hidden="true"></div>
+            <p>押すと、その素材で作れます。</p>
+            <div id="homeRail"></div>
+          </section>
+          <section id="homeEnd">
+            <button type="button" id="homeStart" class="homeMain">
+              <canvas class="foilBand" width="1" height="1" aria-hidden="true"></canvas>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.6"/></svg>
+              <span>画像を選んで作る<small>無料・登録なし</small></span>
+              <svg class="next" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <p>机に貼る AR、動く壁紙、動画の書き出しも。</p>
+          </section>
+        </div>
+      </details>
       <section class="guided" id="easyActions" aria-label="シールを編集">
         <div id="easyTools" role="group" aria-label="調整する項目">
           <button type="button" id="stockHeading" aria-controls="easyStockPanel" aria-pressed="true">
